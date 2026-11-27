@@ -7,6 +7,7 @@
     "start": "node online/server.mjs",
     "test": "node tools/test-all.mjs",
     "test:browser": "node tools/browser-e2e.mjs",
+    "bench:gpu": "node tools/bench-gpu.mjs",
     "build:3d": "node tools/build-vendor.mjs",
     "audit:assets": "python tools/asset-audit.py"
   },

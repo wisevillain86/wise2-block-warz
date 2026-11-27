@@ -1,0 +1,62 @@
+{
+  "timestamp": "2026-11-27T06:55:17.247Z",
+  "results": [
+    {
+      "label": "Desktop 3D Cinematic (1366x860)",
+      "quality": "3d",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      },
+      "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 60,
+      "maxFps": 60,
+      "frameTimeMs": 16.67,
+      "samples": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "label": "Desktop 3D Balanced (1366x860)",
+      "quality": "3d-low",
+      "viewport": {
+        "width": 1366,
+        "height": 860
+      },
+      "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 60,
+      "maxFps": 60,
+      "frameTimeMs": 16.65,
+      "samples": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "label": "Mobile Portrait 3D Balanced (390x844)",
+      "quality": "3d-low",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "avgFps": 60,
+      "maxFps": 60,
+      "frameTimeMs": 16.68,
+      "samples": [
+        60,
+        60,
+        60,
+        60,
+        60
+      ]
+    }
+  ]
+}
