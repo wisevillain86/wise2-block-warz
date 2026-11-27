@@ -1,0 +1,22 @@
+{
+  "skins": [
+    "ivory",
+    "crimson",
+    "cobalt",
+    "phantom",
+    "emerald",
+    "obsidian"
+  ],
+  "poses": [
+    "standing",
+    "seated",
+    "airborne"
+  ],
+  "framesPerPose": 12,
+  "frameSize": [
+    362,
+    362
+  ],
+  "status": "draft palette swaps; source alpha retained; individual frame boundaries require visual review",
+  "pathPattern": "{skin}/{pose}/{frame:02}.png"
+}

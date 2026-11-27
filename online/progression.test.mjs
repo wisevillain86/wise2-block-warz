@@ -1,0 +1,1 @@
+import assert from 'node:assert/strict';import {award,advance} from './progression.mjs';assert.equal(award({score:1000},true),105);assert.equal(award({score:999999},true),500);assert.deepEqual(advance({xp:240,matches:2,wins:1},20,true),{xp:260,level:2,matches:3,wins:2});console.log('3 progression checks passed');

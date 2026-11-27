@@ -1,0 +1,19 @@
+{
+  "name": "wise2-block-warz",
+  "version": "1.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node online/server.mjs",
+    "test": "node tools/test-all.mjs",
+    "test:browser": "node tools/browser-e2e.mjs",
+    "build:3d": "node tools/build-vendor.mjs",
+    "audit:assets": "python tools/asset-audit.py"
+  },
+  "devDependencies": {
+    "@babylonjs/core": "7.54.3",
+    "@babylonjs/loaders": "7.54.3",
+    "esbuild": "0.25.0",
+    "playwright-core": "1.51.1"
+  }
+}

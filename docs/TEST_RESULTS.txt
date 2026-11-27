@@ -1,0 +1,6 @@
+WISE² BLOCK WARZ 1.0.0-rc.1 — Automated Verification Log (2026-11-26)
+- npm test: 8/8 suites PASSED (core, arsenal, full-arsenal 17 perks, lifecycle 6p, privacy, profile-store, progression, security-auth-ranked)
+- npm run test:browser: 17/17 Chrome E2E checks PASSED (0 console errors; all 6 3D stages, 7 obsidian block GLBs, frame, pylons, 6 WAV buffers, reload rejoin, rematch, GPU disposal, mobile 390x844 touch controls)
+- npm run audit:assets: 269 assets; 34 GLBs validated
+- npm audit: 0 vulnerabilities (Apache-2.0 & MIT dependencies only)
+- Remaining real-environment gates: physical hardware GPU / 6-device mobile playtest & Docker daemon build/staging smoke test.

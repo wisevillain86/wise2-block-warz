@@ -1,0 +1,1262 @@
+import { createRenderer, STAGES } from './renderer.mjs';
+import { createAudioEngine } from './audio.mjs';
+import { COSMETIC_VAULT, rankTier } from './progression.mjs';
+import { PERK_META } from './arsenal.mjs';
+
+const $ = (id) => document.getElementById(id);
+const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
+const BLOCK_COLORS = ['', '#00d9ff', '#eab846', '#a067ff', '#345fff', '#ff8734', '#27d88a', '#d51e36', '#697485'];
+const COLORBLIND_GLYPHS = ['', '━', '■', '▲', '◢', '◣', '◆', '●', '✕'];
+const SHAPES = [
+  [[0, 0], [1, 0], [2, 0], [3, 0]],
+  [[0, 0], [1, 0], [0, 1], [1, 1]],
+  [[0, 0], [1, 0], [2, 0], [1, 1]],
+  [[0, 0], [1, 0], [2, 0], [0, 1]],
+  [[0, 0], [1, 0], [2, 0], [2, 1]],
+  [[0, 0], [1, 0], [1, 1], [2, 1]],
+  [[1, 0], [2, 0], [0, 1], [1, 1]],
+];
+
+const DEFAULT_KEYS = {
+  left: 'ArrowLeft',
+  right: 'ArrowRight',
+  rotate: 'ArrowUp',
+  down: 'ArrowDown',
+  drop: ' ',
+  hold: 'c',
+};
+
+const audio = createAudioEngine();
+
+// Persisted user preferences
+let settings = {
+  quality: new URLSearchParams(location.search).has('3d')
+    ? '3d'
+    : localStorage.getItem('bw-quality') || (window.innerWidth < 720 ? '2d' : '3d'),
+  reducedMotion:
+    localStorage.getItem('bw-reduced-motion') === '1' ||
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  disableFlashes: localStorage.getItem('bw-disable-flashes') === '1',
+  colorblind: localStorage.getItem('bw-colorblind') === '1',
+  touchGestures: localStorage.getItem('bw-touch-gestures') !== '0',
+  keys: { ...DEFAULT_KEYS },
+};
+try {
+  const savedKeys = JSON.parse(localStorage.getItem('bw-keys') || 'null');
+  if (savedKeys) settings.keys = { ...DEFAULT_KEYS, ...savedKeys };
+} catch {}
+
+let skin = localStorage.getItem('bw-skin') || 'ivory';
+if (!SKINS.includes(skin)) skin = 'ivory';
+
+let authState = {
+  authToken: localStorage.getItem('bw-auth-token') || null,
+  username: localStorage.getItem('bw-username') || null,
+  profileKey: localStorage.getItem('bw-profile-key') || null,
+  profile: null,
+  unlocked: [],
+};
+
+let session = null;
+let latestRoom = null;
+let sse = null;
+let requestChain = Promise.resolve();
+let pollingBusy = false;
+let rankedPolling = null;
+let lastEventId = 0;
+let impAnimFrame = 0;
+let impReactionUntil = 0;
+let activeRenderer = null;
+let activeRendererCanvas = null;
+let rendererAttempted = false;
+let lastSyncedStage = null;
+let rebindingAction = null;
+let opponentsCollapsed = window.innerWidth < 720;
+let recordedMatches = new Set();
+let fps2dCount = 0;
+let fps2dStamp = performance.now();
+let measured2dFps = 60;
+
+const sprite = (s, pose = 'standing', frame = 0) =>
+  `/assets/imp/${s}/${pose}/${String(frame % 12).padStart(2, '0')}.png`;
+
+// Unlock Web Audio on first user gesture
+const unlockOnce = () => {
+  audio.unlock();
+  removeEventListener('pointerdown', unlockOnce);
+  removeEventListener('keydown', unlockOnce);
+};
+addEventListener('pointerdown', unlockOnce, { passive: true });
+addEventListener('keydown', unlockOnce, { passive: true });
+
+function applyBodyPrefs() {
+  document.body.classList.toggle('reduced-motion', settings.reducedMotion);
+  if (activeRenderer) {
+    activeRenderer.setOptions({
+      reducedMotion: settings.reducedMotion,
+      disableFlashes: settings.disableFlashes,
+      quality: settings.quality === '3d-low' ? '3d-low' : '3d',
+    });
+  }
+}
+
+function saveSettings() {
+  localStorage.setItem('bw-quality', settings.quality);
+  localStorage.setItem('bw-reduced-motion', settings.reducedMotion ? '1' : '0');
+  localStorage.setItem('bw-disable-flashes', settings.disableFlashes ? '1' : '0');
+  localStorage.setItem('bw-colorblind', settings.colorblind ? '1' : '0');
+  localStorage.setItem('bw-touch-gestures', settings.touchGestures ? '1' : '0');
+  localStorage.setItem('bw-keys', JSON.stringify(settings.keys));
+  applyBodyPrefs();
+}
+
+function authHeaders() {
+  const h = { 'Content-Type': 'application/json' };
+  if (authState.authToken) h.Authorization = 'Bearer ' + authState.authToken;
+  return h;
+}
+
+function api(op, extra = {}) {
+  const task = requestChain.then(() => rawApi(op, extra));
+  requestChain = task.catch(() => {});
+  return task;
+}
+
+async function rawApi(op, extra = {}) {
+  const r = await fetch('/api', {
+    method: 'POST',
+    headers: authHeaders(),
+    body: JSON.stringify({
+      ...session,
+      profileKey: authState.profileKey,
+      authToken: authState.authToken,
+      op,
+      ...extra,
+    }),
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error || 'Request failed');
+  return d;
+}
+
+function updateAccountBadge() {
+  const badge = $('accountBadge');
+  const p = authState.profile || { level: 1, rating: 1000, wins: 0 };
+  if (authState.username) {
+    badge.innerHTML = `<strong>${escapeHtml(authState.username)}</strong> · LVL ${p.level} · ${p.rating} ELO`;
+  } else {
+    badge.innerHTML = `<strong>GUEST</strong> · LVL ${p.level} · ${p.rating} ELO`;
+  }
+  const nameInput = $('name');
+  if (authState.username && !nameInput.value) nameInput.value = authState.username;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+async function refreshProfile() {
+  try {
+    const q = authState.profileKey ? `?profileKey=${encodeURIComponent(authState.profileKey)}` : '';
+    const r = await fetch('/api/auth/me' + q, { headers: authHeaders() });
+    if (!r.ok) return;
+    const d = await r.json();
+    authState.profile = d.profile;
+    authState.unlocked = d.unlockedCosmetics || [];
+    if (d.profileKey) {
+      authState.profileKey = d.profileKey;
+      localStorage.setItem('bw-profile-key', d.profileKey);
+    }
+    if (d.authenticated && d.username) {
+      authState.username = d.username;
+      localStorage.setItem('bw-username', d.username);
+    } else if (!d.authenticated && authState.authToken) {
+      authState.authToken = null;
+      authState.username = null;
+      localStorage.removeItem('bw-auth-token');
+      localStorage.removeItem('bw-username');
+    }
+    updateAccountBadge();
+  } catch {}
+}
+
+// Build skin selector buttons with original approved IMP art
+function initLobbyControls() {
+  $('quality').value = settings.quality;
+  $('quality').onchange = (e) => {
+    settings.quality = e.target.value;
+    saveSettings();
+    audio.playSelect();
+    if (latestRoom && session) {
+      disposeRenderer();
+      rendererAttempted = false;
+      render(latestRoom);
+    }
+  };
+
+  const skinsBox = $('skins');
+  skinsBox.replaceChildren();
+  for (const s of SKINS) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'skin-btn' + (s === skin ? ' selected' : '');
+    b.dataset.skin = s;
+    const im = new Image();
+    im.src = sprite(s, 'standing', 0);
+    im.alt = `IMP ${s}`;
+    b.append(im, document.createTextNode(s));
+    b.onclick = () => {
+      skin = s;
+      localStorage.setItem('bw-skin', s);
+      audio.playSelect();
+      document.querySelectorAll('#skins button').forEach((x) => x.classList.toggle('selected', x === b));
+      $('impShowcaseImg').src = sprite(skin, 'standing', impAnimFrame);
+      $('impShowcaseLabel').textContent = `IMP // ${skin.toUpperCase()} EDITION`;
+    };
+    skinsBox.append(b);
+  }
+  $('impShowcaseImg').src = sprite(skin, 'standing', 0);
+  $('impShowcaseLabel').textContent = `IMP // ${skin.toUpperCase()} EDITION`;
+
+  // Populate 6 arena stage options
+  const stageSel = $('stageSelect');
+  const lobbyStageSel = $('lobbyStage');
+  for (const sel of [stageSel, lobbyStageSel]) {
+    sel.replaceChildren();
+    for (const [key, meta] of Object.entries(STAGES)) {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = meta.name;
+      sel.append(opt);
+    }
+  }
+  lobbyStageSel.onchange = async () => {
+    if (!session) return;
+    try {
+      render(await api('stage', { stage: lobbyStageSel.value }));
+      audio.playSelect();
+    } catch (e) {
+      $('status').textContent = e.message;
+    }
+  };
+}
+
+function connectSSE() {
+  if (sse) {
+    sse.close();
+    sse = null;
+  }
+  if (!session || typeof EventSource === 'undefined') return;
+  const url = `/events?code=${encodeURIComponent(session.code)}&token=${encodeURIComponent(session.token)}`;
+  sse = new EventSource(url);
+  sse.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      render(data);
+    } catch {}
+  };
+  sse.onerror = () => {
+    // Graceful fallback to background HTTP polling
+  };
+}
+
+function disposeRenderer() {
+  if (activeRenderer) {
+    try { activeRenderer.dispose(); } catch {}
+    activeRenderer = null;
+    activeRendererCanvas = null;
+  }
+}
+
+async function enter(op, extra = {}) {
+  audio.unlock();
+  audio.playSelect();
+  try {
+    const d = await api(op, {
+      name: $('name').value || authState.username || 'IMP',
+      mode: $('mode').value,
+      rules: $('rules').value,
+      stage: $('stageSelect').value,
+      code: $('code').value.trim().toUpperCase(),
+      skin,
+      ...extra,
+    });
+    if (d.profileKey) {
+      authState.profileKey = d.profileKey;
+      localStorage.setItem('bw-profile-key', d.profileKey);
+    }
+    session = { code: d.code, token: d.token, id: d.id };
+    sessionStorage.setItem('bw-session', JSON.stringify(session));
+    lastEventId = 0;
+    $('lobby').hidden = true;
+    $('roomSection').hidden = false;
+    connectSSE();
+    render(d);
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+}
+
+async function act(op, extra = {}) {
+  if (!session) return;
+  try {
+    const d = await api(op, extra);
+    render(d);
+  } catch (e) {
+    $('status').textContent = e.message;
+  }
+}
+
+// Draw mini piece preview (NEXT or HOLD)
+function drawMiniPiece(canvas, pieceId, blocked = false) {
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#070b12';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (blocked) {
+    ctx.fillStyle = '#d51e36';
+    ctx.font = 'bold 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText('SIGNAL LOST', canvas.width / 2, canvas.height / 2 + 4);
+    return;
+  }
+  if (pieceId === null || pieceId === undefined || !SHAPES[pieceId]) return;
+  const cells = SHAPES[pieceId];
+  const maxX = Math.max(...cells.map((c) => c[0])) + 1;
+  const maxY = Math.max(...cells.map((c) => c[1])) + 1;
+  const sz = 18;
+  const ox = Math.floor((canvas.width - maxX * sz) / 2);
+  const oy = Math.floor((canvas.height - maxY * sz) / 2);
+  for (const [x, y] of cells) {
+    ctx.fillStyle = BLOCK_COLORS[pieceId + 1];
+    ctx.fillRect(ox + x * sz + 1, oy + y * sz + 1, sz - 2, sz - 2);
+    ctx.strokeStyle = '#d7e8f5';
+    ctx.strokeRect(ox + x * sz + 2, oy + y * sz + 2, sz - 4, sz - 4);
+    if (settings.colorblind) {
+      ctx.fillStyle = '#05080d';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(COLORBLIND_GLYPHS[pieceId + 1], ox + x * sz + sz / 2, oy + y * sz + sz - 4);
+    }
+  }
+}
+
+// High-contrast OBSIDIAN // FORGED 2D Canvas renderer (used for opponents & 2D performance mode)
+function draw2DBoard(canvas, b, effects = {}, incoming = 0, isMain = false) {
+  const ctx = canvas.getContext('2d');
+  const cw = canvas.width;
+  const ch = canvas.height;
+  const cellW = cw / 10;
+  const cellH = ch / 20;
+
+  ctx.fillStyle = '#070b12';
+  ctx.fillRect(0, 0, cw, ch);
+
+  if (!b) return;
+
+  // Danger zone subtle crimson backdrop on top 4 rows
+  const inDanger = b.grid.slice(0, 5).some((r) => r.some(Boolean));
+  if (inDanger) {
+    ctx.fillStyle = 'rgba(213, 30, 54, 0.14)';
+    ctx.fillRect(0, 0, cw, cellH * 4);
+  }
+
+  function paintCell(x, y, v) {
+    const px = x * cellW;
+    const py = y * cellH;
+    const g = ctx.createLinearGradient(px, py, px + cellW, py + cellH);
+    g.addColorStop(0, '#e6f7ff');
+    g.addColorStop(0.16, BLOCK_COLORS[v] || '#737e8e');
+    g.addColorStop(0.84, BLOCK_COLORS[v] || '#737e8e');
+    g.addColorStop(1, '#0e1520');
+    ctx.fillStyle = g;
+    ctx.fillRect(px + 1, py + 1, cellW - 2, cellH - 2);
+    ctx.strokeStyle = 'rgba(191, 200, 212, 0.65)';
+    ctx.strokeRect(px + 2.5, py + 2.5, cellW - 5, cellH - 5);
+    if (settings.colorblind && isMain && COLORBLIND_GLYPHS[v]) {
+      ctx.fillStyle = '#060a10';
+      ctx.font = `bold ${Math.max(10, Math.floor(cellW * 0.55))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(COLORBLIND_GLYPHS[v], px + cellW / 2, py + cellH / 2 + 1);
+    }
+  }
+
+  // Subtle grid lines
+  ctx.strokeStyle = 'rgba(30, 52, 74, 0.55)';
+  ctx.lineWidth = 1;
+  for (let y = 0; y < 20; y++) {
+    for (let x = 0; x < 10; x++) {
+      ctx.strokeRect(x * cellW, y * cellH, cellW, cellH);
+      if (b.grid[y][x]) paintCell(x, y, b.grid[y][x]);
+    }
+  }
+
+  // Ghost landing indicator (hidden when phantom active)
+  const now = Date.now();
+  if (b.alive && !(effects.phantom > now)) {
+    let gy = b.y;
+    while (
+      b.cells.every(
+        ([x, y]) => gy + 1 + y < 20 && b.x + x >= 0 && b.x + x < 10 && !b.grid[gy + 1 + y][b.x + x]
+      )
+    ) {
+      gy++;
+    }
+    ctx.strokeStyle = 'rgba(0, 217, 255, 0.65)';
+    ctx.lineWidth = 2;
+    for (const [x, y] of b.cells) {
+      ctx.strokeRect((b.x + x) * cellW + 3, (gy + y) * cellH + 3, cellW - 6, cellH - 6);
+    }
+    ctx.lineWidth = 1;
+  }
+
+  if (b.alive) {
+    for (const [x, y] of b.cells) paintCell(b.x + x, b.y + y, b.id + 1);
+  }
+
+  // Incoming garbage telegraph gauge along right edge
+  if (incoming > 0) {
+    const h = Math.min(ch, incoming * cellH);
+    ctx.fillStyle = '#ff2e47';
+    ctx.fillRect(cw - 5, ch - h, 5, h);
+  }
+
+  if (isMain) {
+    fps2dCount++;
+    const t = performance.now();
+    if (t - fps2dStamp >= 500) {
+      measured2dFps = Math.round((fps2dCount * 1000) / (t - fps2dStamp));
+      fps2dCount = 0;
+      fps2dStamp = t;
+    }
+  }
+}
+
+// Animated SVG Attack Arc connecting attacker panel -> target panel outside active cells
+function spawnAttackArc(fromId, toId, color = '#00d9ff', label = '') {
+  if (settings.reducedMotion) return;
+  const svg = $('fxOverlay');
+  const fromEl = fromId === session?.id ? $('mainPanel') : document.getElementById('opp-' + fromId);
+  const toEl = toId === session?.id ? $('mainPanel') : document.getElementById('opp-' + toId);
+  if (!fromEl || !toEl) return;
+  const r1 = fromEl.getBoundingClientRect();
+  const r2 = toEl.getBoundingClientRect();
+  const x1 = r1.left + r1.width / 2;
+  const y1 = r1.top + 24;
+  const x2 = r2.left + r2.width / 2;
+  const y2 = r2.top + 24;
+  const cx = (x1 + x2) / 2;
+  const cy = Math.min(y1, y2) - 85;
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const g = document.createElementNS(ns, 'g');
+  const pathEl = document.createElementNS(ns, 'path');
+  pathEl.setAttribute('d', `M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`);
+  pathEl.setAttribute('fill', 'none');
+  pathEl.setAttribute('stroke', color);
+  pathEl.setAttribute('stroke-width', '4');
+  pathEl.setAttribute('stroke-linecap', 'round');
+  pathEl.setAttribute('opacity', '0.92');
+  g.append(pathEl);
+
+  if (label) {
+    const txt = document.createElementNS(ns, 'text');
+    txt.setAttribute('x', String(cx));
+    txt.setAttribute('y', String(Math.max(24, cy + 16)));
+    txt.setAttribute('fill', color);
+    txt.setAttribute('font-size', '13');
+    txt.setAttribute('font-weight', '900');
+    txt.setAttribute('text-anchor', 'middle');
+    txt.textContent = label;
+    g.append(txt);
+  }
+  svg.append(g);
+  setTimeout(() => g.remove(), 750);
+}
+
+function appendFeed(text) {
+  const feed = $('battleFeed');
+  const row = document.createElement('div');
+  row.textContent = text;
+  feed.prepend(row);
+  while (feed.children.length > 24) feed.lastElementChild.remove();
+}
+
+function processServerEvents(d) {
+  if (!Array.isArray(d.events) || !d.events.length) return;
+  const nameOf = (id) => d.players.find((p) => p.id === id)?.name || 'IMP';
+  for (const ev of d.events) {
+    if (ev.id <= lastEventId) continue;
+    lastEventId = ev.id;
+    audio.handleGameEvent(ev, session?.id);
+
+    if (ev.type === 'line_clear' && ev.fromId === session?.id) {
+      if (activeRenderer) activeRenderer.triggerLineClear(ev.lines, ev.rows || []);
+      impReactionUntil = Date.now() + 900;
+      if (ev.lines >= 2) appendFeed(`${nameOf(ev.fromId)} cleared ${ev.lines} lines (Combo x${ev.combo || 1})`);
+    } else if (ev.type === 'attack_sent') {
+      spawnAttackArc(ev.fromId, ev.toId, '#ff4655', `+${ev.rows} ROWS`);
+      appendFeed(`${nameOf(ev.fromId)} sent ${ev.rows} garbage rows -> ${nameOf(ev.toId)}`);
+      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('attack');
+      if (ev.fromId === session?.id || ev.toId === session?.id) impReactionUntil = Date.now() + 950;
+    } else if (ev.type === 'attack_shielded' || ev.type === 'perk_shielded') {
+      spawnAttackArc(ev.fromId, ev.toId, '#00d9ff', 'SHIELD BLOCKED');
+      appendFeed(`${nameOf(ev.toId)} BLOCKED ${ev.perk || 'attack'} with Fortress Shield!`);
+      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('shield');
+    } else if (ev.type === 'attack_reflected' || ev.type === 'perk_reflected') {
+      spawnAttackArc(ev.fromId, ev.toId, '#a067ff', 'REFLECTED!');
+      appendFeed(`${nameOf(ev.fromId)} REFLECTED ${ev.perk || 'attack'} back at ${nameOf(ev.toId)}!`);
+      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('reflect');
+    } else if (ev.type === 'perk_hit') {
+      const meta = PERK_META[ev.perk];
+      spawnAttackArc(ev.fromId, ev.toId, '#eab846', (meta?.name || ev.perk).toUpperCase());
+      appendFeed(`${nameOf(ev.fromId)} hit ${nameOf(ev.toId)} with ${meta?.name || ev.perk}`);
+      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('attack');
+      if (ev.fromId === session?.id || ev.toId === session?.id) impReactionUntil = Date.now() + 1100;
+    } else if (ev.type === 'perk_self') {
+      const meta = PERK_META[ev.perk];
+      appendFeed(`${nameOf(ev.fromId)} activated ${meta?.name || ev.perk}`);
+      if (ev.fromId === session?.id) impReactionUntil = Date.now() + 850;
+    } else if (ev.type === 'perk_revive') {
+      spawnAttackArc(ev.fromId, ev.toId, '#27d88a', 'RESURRECTED');
+      appendFeed(`${nameOf(ev.fromId)} RESURRECTED ${nameOf(ev.toId)}!`);
+    } else if (ev.type === 'second_chance') {
+      appendFeed(`${nameOf(ev.toId)} triggered SECOND CHANCE rescue!`);
+    } else if (ev.type === 'eliminated') {
+      appendFeed(`${nameOf(ev.toId)} was ELIMINATED.`);
+    } else if (ev.type === 'player_disconnected') {
+      appendFeed(`${ev.name} disconnected (30s reconnect grace active).`);
+    } else if (ev.type === 'player_rejoined') {
+      appendFeed(`${ev.name} reconnected to the arena.`);
+    } else if (ev.type === 'match_end') {
+      appendFeed(`MATCH COMPLETE — WINNER: ${ev.winner}`);
+    }
+  }
+}
+
+function renderArsenal(d, me) {
+  const sec = $('arsenal');
+  sec.hidden = d.phase !== 'playing' || d.rules === 'classic';
+  if (sec.hidden || !me) return;
+
+  const now = Date.now();
+  const activeFx = Object.entries(me.effects || {})
+    .filter(([, exp]) => exp > now)
+    .map(([k]) => k.toUpperCase());
+
+  $('energy').textContent = `IMP ARSENAL · ${me.energy} ENERGY` + (activeFx.length ? ` · ACTIVE: ${activeFx.join(' / ')}` : '');
+  $('energyFill').style.width = `${Math.min(100, (me.energy % 200) / 1)}%`;
+
+  const t = $('target');
+  const prevTarget = t.value;
+  t.replaceChildren();
+  const candidates = d.players.filter(
+    (q) =>
+      q.id !== me.id &&
+      (d.mode.startsWith('team')
+        ? (q.team !== me.team && q.board?.alive) || (q.team === me.team && !q.board?.alive)
+        : q.board?.alive)
+  );
+  for (const q of candidates) {
+    const opt = document.createElement('option');
+    opt.value = q.id;
+    const tag = d.mode.startsWith('team') && q.team === me.team ? ' [ALLY KO]' : '';
+    opt.textContent = `${q.name}${tag}`;
+    t.append(opt);
+  }
+  if ([...t.options].some((o) => o.value === prevTarget)) t.value = prevTarget;
+
+  const box = $('perks');
+  box.replaceChildren();
+  const metaMap = PERK_META;
+  for (const [op, keys] of [['choose', me.offer || []], ['perk', me.inventory || []]]) {
+    for (const k of keys) {
+      const m = metaMap[k] || { name: k, icon: '/assets/ui/attack.svg', desc: '', tier: 'standard' };
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `perk-btn ${op === 'choose' ? 'earn' : ''} ${m.tier === 'legendary' ? 'legendary' : ''}`;
+      b.dataset.perkOp = op;
+      b.dataset.perkKey = k;
+      const ic = document.createElement('img');
+      ic.src = m.icon;
+      ic.alt = m.name;
+      const txt = document.createElement('span');
+      txt.innerHTML = `${op === 'choose' ? 'EARN' : 'FIRE'}: ${escapeHtml(m.name)}<small>${escapeHtml(m.desc)}</small>`;
+      b.append(ic, txt);
+      b.onclick = async () => {
+        audio.unlock();
+        audio.playSelect();
+        try {
+          render(await api(op, { action: k, target: t.value }));
+        } catch (e) {
+          $('status').textContent = e.message;
+        }
+      };
+      box.append(b);
+    }
+  }
+  if (!box.children.length) {
+    const hint = document.createElement('span');
+    hint.style.fontSize = '12px';
+    hint.style.color = '#7b8a9c';
+    hint.textContent = 'Clear lines to charge IMP Energy (100 = Perk Offer, 200 = Legendary Pool).';
+    box.append(hint);
+  }
+}
+
+function render(d) {
+  latestRoom = d;
+  if (d.profile) {
+    authState.profile = d.profile;
+    authState.unlocked = d.unlockedCosmetics || authState.unlocked;
+    updateAccountBadge();
+  }
+  processServerEvents(d);
+
+  const me = d.players.find((p) => p.id === session?.id);
+  if (!me) return;
+  const now = Date.now();
+  const isHost = d.hostId === session.id;
+
+  // Room header status & controls
+  const stageName = STAGES[d.stage]?.name || d.stage;
+  $('status').textContent =
+    `ROOM ${d.code} · ${d.mode.toUpperCase()} · ${d.rules.toUpperCase()}${d.ranked ? ' [RANKED]' : ''} · ${stageName} · ${d.players.length}P · ${d.phase.toUpperCase()}` +
+    (d.winner ? ` · WINNER: ${d.winner}` : '');
+
+  $('leave').hidden = false;
+  $('start').hidden = d.phase !== 'lobby' || !isHost;
+  $('rematch').hidden = d.phase !== 'ended' || !isHost;
+  $('lobbyTools').hidden = d.phase !== 'lobby';
+  $('switchTeamBtn').hidden = !d.mode.startsWith('team') || d.phase !== 'lobby';
+  $('addBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby';
+  $('removeBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby' || !d.players.some((p) => p.isBot);
+  $('lobbyStageWrap').hidden = !isHost || d.phase !== 'lobby';
+  if ($('lobbyStage').value !== d.stage) $('lobbyStage').value = d.stage;
+
+  $('controls').hidden = d.phase !== 'playing';
+  $('matchLayout').hidden = false;
+
+  // Main player header & side rails
+  const teamLabel = d.mode.startsWith('team') ? ` · Crew ${me.team + 1}` : '';
+  $('mainName').textContent = `${me.name}${teamLabel}`;
+  $('mainMeta').textContent = `${me.title || 'FORGE INITIATE'} · ${me.board ? me.board.score + ' PTS · ' + (me.board.lines || 0) + ' LINES' : 'READY'}`;
+  $('energyFill').style.width = `${Math.min(100, me.energy || 0)}%`;
+  $('energyMiniVal').textContent = `${me.energy || 0} EN`;
+
+  // NEXT & HOLD mini canvases
+  const blackout = (me.effects?.blackout || 0) > now;
+  const lockdown = (me.effects?.lockdown || 0) > now;
+  drawMiniPiece($('nextCanvas'), me.board?.next, blackout);
+  drawMiniPiece($('holdCanvas'), me.board?.held, lockdown);
+  $('preview').textContent =
+    me.board && d.phase === 'playing'
+      ? blackout
+        ? 'NEXT: SIGNAL LOST'
+        : 'NEXT: ' + (me.board.next !== null ? ['I', 'O', 'T', 'J', 'L', 'S', 'Z'][me.board.next] : '?')
+      : '';
+
+  // Live IMP Pose (Original approved sprites only, kept outside active board cells!)
+  const activeFx = Object.entries(me.effects || {})
+    .filter(([, exp]) => exp > now)
+    .map(([k]) => k);
+  const myPose =
+    d.phase === 'lobby' || (me.board && !me.board.alive)
+      ? 'seated'
+      : activeFx.length || impReactionUntil > now
+        ? 'airborne'
+        : 'standing';
+  $('mainImpImg').src = sprite(me.skin, myPose, settings.reducedMotion ? 0 : impAnimFrame);
+
+  // Main panel effects & classes
+  const mainPanel = $('mainPanel');
+  const fxSig =
+    activeFx.map((k) => k.toUpperCase()).join(' · ') +
+    (me.shield ? ' · SHIELD' : '') +
+    (me.reflect ? ' · REFLECT' : '') +
+    (me.second ? ' · 2ND CHANCE' : '') +
+    (me.incoming ? ` · INCOMING +${me.incoming}` : '');
+  const fxEl = $('mainFx');
+  if (fxEl.textContent !== fxSig) {
+    fxEl.textContent = fxSig;
+    if (!settings.reducedMotion && !settings.disableFlashes) {
+      mainPanel.classList.remove('fx');
+      void mainPanel.offsetWidth;
+      mainPanel.classList.add('fx');
+    }
+  }
+  mainPanel.classList.toggle('shielded', Boolean(me.shield));
+  mainPanel.classList.toggle('reflected', Boolean(me.reflect));
+  mainPanel.classList.toggle('danger', Boolean(me.board && me.board.grid.slice(0, 5).some((r) => r.some(Boolean))));
+
+  // Render Main Board (Babylon 3D or Lightweight 2D Canvas)
+  const wrap = $('mainCanvasWrap');
+  const want3D = settings.quality === '3d' || settings.quality === '3d-low';
+  wrap.classList.toggle('mode-2d', !want3D);
+
+  if (want3D && me.board) {
+    if (!activeRenderer && !rendererAttempted) {
+      rendererAttempted = true;
+      const glCanvas = document.createElement('canvas');
+      glCanvas.id = 'mainBoardCanvas';
+      glCanvas.width = 480;
+      glCanvas.height = 820;
+      wrap.replaceChildren(glCanvas);
+      createRenderer(glCanvas, {
+        stage: d.stage,
+        quality: settings.quality,
+        reducedMotion: settings.reducedMotion,
+        disableFlashes: settings.disableFlashes,
+        rimTheme: me.loadout?.rim || 'titanium-standard',
+        trailTheme: me.loadout?.trail || 'cyan-spark',
+        onFallback: (msg) => {
+          settings.quality = '2d';
+          $('quality').value = '2d';
+          $('status').textContent = msg;
+          disposeRenderer();
+          if (latestRoom) render(latestRoom);
+        },
+      })
+        .then((r) => {
+          activeRenderer = r;
+          activeRendererCanvas = glCanvas;
+          lastSyncedStage = d.stage;
+          if (latestRoom) {
+            const cur = latestRoom.players.find((p) => p.id === session?.id);
+            if (cur?.board) {
+              activeRenderer.draw(cur.board, cur.effects, {
+                shield: cur.shield,
+                reflect: cur.reflect,
+                energy: cur.energy,
+                incoming: cur.incoming,
+              });
+            }
+          }
+        })
+        .catch(() => {
+          settings.quality = '2d';
+          $('quality').value = '2d';
+          $('quality').title = 'WebGL 3D unavailable; Canvas 2D fallback active';
+          rendererAttempted = false;
+          if (latestRoom) render(latestRoom);
+        });
+    } else if (activeRenderer) {
+      if (d.stage !== lastSyncedStage) {
+        lastSyncedStage = d.stage;
+        activeRenderer.setStage(d.stage);
+      }
+      activeRenderer.setOptions({
+        rimTheme: me.loadout?.rim || 'titanium-standard',
+        trailTheme: me.loadout?.trail || 'cyan-spark',
+      });
+      activeRenderer.draw(me.board, me.effects, {
+        shield: me.shield,
+        reflect: me.reflect,
+        energy: me.energy,
+        incoming: me.incoming,
+      });
+    }
+  } else {
+    if (activeRenderer) {
+      disposeRenderer();
+      rendererAttempted = false;
+    }
+    let c2d = $('mainBoardCanvas');
+    if (!c2d || c2d === activeRendererCanvas) {
+      c2d = document.createElement('canvas');
+      c2d.id = 'mainBoardCanvas';
+      c2d.width = 240;
+      c2d.height = 480;
+      wrap.replaceChildren(c2d);
+    }
+    draw2DBoard(c2d, me.board, me.effects, me.incoming, true);
+  }
+
+  // Render Opponents (up to 5 thumbnails)
+  const oppGrid = $('opponentsGrid');
+  const others = d.players.filter((p) => p.id !== me.id);
+  $('oppToggleBtn').textContent = `Opponents (${others.length}) ${opponentsCollapsed ? '▾' : '▴'}`;
+  oppGrid.classList.toggle('collapsed', opponentsCollapsed);
+
+  for (const el of [...oppGrid.children]) {
+    if (!others.some((p) => 'opp-' + p.id === el.id)) el.remove();
+  }
+  const curTarget = $('target').value;
+  for (const p of others) {
+    let card = document.getElementById('opp-' + p.id);
+    if (!card) {
+      card = document.createElement('article');
+      card.id = 'opp-' + p.id;
+      card.className = 'panel opp-panel';
+      card.innerHTML = `<div class="panel-header"><img alt=""><span class="opp-name"></span></div><canvas width="120" height="240"></canvas><div class="effect"></div>`;
+      card.onclick = () => {
+        const sel = $('target');
+        if ([...sel.options].some((o) => o.value === p.id)) {
+          sel.value = p.id;
+          audio.playSelect();
+          document.querySelectorAll('.opp-panel').forEach((x) => x.classList.toggle('selected-target', x === card));
+        }
+      };
+      oppGrid.append(card);
+    }
+    const img = card.querySelector('img');
+    const nameEl = card.querySelector('.opp-name');
+    const c = card.querySelector('canvas');
+    const fx = card.querySelector('.effect');
+
+    const pFx = Object.entries(p.effects || {}).filter(([, exp]) => exp > now).map(([k]) => k);
+    const pose = d.phase === 'lobby' || (p.board && !p.board.alive) ? 'seated' : pFx.length ? 'airborne' : 'standing';
+    const nextSrc = sprite(p.skin, pose, settings.reducedMotion ? 0 : impAnimFrame);
+    if (!img.src.endsWith(nextSrc)) img.src = nextSrc;
+
+    const crew = d.mode.startsWith('team') ? ` C${p.team + 1}` : '';
+    const statusTag = p.disconnected ? ' [DC]' : p.board && !p.board.alive ? ' OUT' : '';
+    nameEl.textContent = `${p.name}${crew} · ${p.board ? p.board.score : 0}${statusTag}`;
+    fx.textContent = pFx.join(' · ') + (p.shield ? ' · SHIELD' : '') + (p.incoming ? ` · +${p.incoming}` : '');
+    card.classList.toggle('shielded', Boolean(p.shield));
+    card.classList.toggle('danger', Boolean(p.board && p.board.grid.slice(0, 5).some((r) => r.some(Boolean))));
+    card.classList.toggle('selected-target', p.id === curTarget);
+    draw2DBoard(c, p.board, p.effects, p.incoming, false);
+  }
+
+  renderArsenal(d, me);
+
+  // Results Card
+  const resWrap = $('resultsWrap');
+  if (d.phase === 'ended' && d.results) {
+    resWrap.hidden = false;
+    const myRes = d.results.find((x) => x.id === session.id);
+    const matchKey = d.code + ':' + d.match;
+    if (!recordedMatches.has(matchKey)) {
+      recordedMatches.add(matchKey);
+    }
+    const prof = d.profile || authState.profile || { xp: 0, level: 1, wins: 0, rating: 1000 };
+    const deltaStr =
+      typeof myRes?.ratingDelta === 'number'
+        ? ` · RANKED ELO ${myRes.rating} (${myRes.ratingDelta >= 0 ? '+' : ''}${myRes.ratingDelta})`
+        : '';
+    $('results').textContent = `${myRes?.won ? 'VICTORY' : 'MATCH COMPLETE'} · +${myRes?.xp || 0} XP · LEVEL ${prof.level} · ${prof.wins} WINS${deltaStr}`;
+    const tbody = $('resultsBody');
+    tbody.replaceChildren();
+    const sorted = [...d.results].sort((a, b) => Number(b.won) - Number(a.won) || b.score - a.score);
+    for (const [idx, row] of sorted.entries()) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>#${idx + 1}</td><td>${escapeHtml(row.name)}</td><td>${d.mode.startsWith('team') ? 'Crew ' + (row.team + 1) : 'FFA'}</td><td>${row.score}</td><td>${row.lines}</td><td>+${row.xp} XP</td><td>${row.won ? 'WIN' : '—'}</td>`;
+      tbody.append(tr);
+    }
+  } else {
+    resWrap.hidden = true;
+  }
+}
+
+// Modals: Account, Vault, Leaderboard, Settings
+function openModal(id) {
+  audio.unlock();
+  audio.playSelect();
+  $(id).hidden = false;
+}
+function closeModal(id) {
+  $(id).hidden = true;
+}
+
+async function openVault() {
+  openModal('vaultModal');
+  await refreshProfile();
+  const grid = $('vaultGrid');
+  grid.replaceChildren();
+  const prof = authState.profile || { level: 1, wins: 0, matches: 0, loadout: {} };
+  const unlockedSet = new Set(authState.unlocked);
+  for (const item of COSMETIC_VAULT) {
+    const unlocked = unlockedSet.has(item.id);
+    const equipped = prof.loadout?.[item.slot] === item.id;
+    const card = document.createElement('div');
+    card.className = `vault-item ${unlocked ? 'unlocked' : ''} ${equipped ? 'equipped' : ''}`;
+    const reqText = Object.entries(item.req).map(([k, v]) => `${k.toUpperCase()} ${v}`).join(' · ');
+    card.innerHTML = `<div style="font-size:10px;color:#00d9ff;letter-spacing:1.4px;text-transform:uppercase">${item.slot}</div><strong>${escapeHtml(item.name)}</strong><div style="font-size:12px;color:#8fa5ba">${escapeHtml(item.desc)}</div><div style="font-size:11px;color:${unlocked ? '#27d88a' : '#eab846'}">${unlocked ? 'UNLOCKED' : 'Requires: ' + reqText}</div>`;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = equipped ? 'Equipped' : unlocked ? 'Equip' : 'Locked';
+    btn.disabled = !unlocked || equipped;
+    btn.onclick = async () => {
+      const r = await fetch('/api/vault/equip', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ profileKey: authState.profileKey, [item.slot]: item.id }),
+      });
+      if (r.ok) {
+        const d = await r.json();
+        authState.profile = d.profile;
+        audio.playSelect();
+        openVault();
+      }
+    };
+    card.append(btn);
+    grid.append(card);
+  }
+}
+
+async function openLeaderboard() {
+  openModal('leaderboardModal');
+  const tbody = $('leaderboardBody');
+  tbody.innerHTML = '<tr><td colspan="6">Loading standings...</td></tr>';
+  try {
+    const r = await fetch('/api/leaderboard');
+    const d = await r.json();
+    tbody.replaceChildren();
+    if (!d.leaderboard?.length) {
+      tbody.innerHTML = '<tr><td colspan="6">No ranked matches recorded yet. Queue Classic Ranked 1v1 to claim #1!</td></tr>';
+      return;
+    }
+    for (const row of d.leaderboard) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>#${row.rank}</td><td><strong>${escapeHtml(row.displayName)}</strong><br><small style="color:#7b8a9c">${escapeHtml(row.title)}</small></td><td>${row.rating}</td><td>${escapeHtml(row.tier)}</td><td>${row.wins}/${row.matches}</td><td>LVL ${row.level}</td>`;
+      tbody.append(tr);
+    }
+  } catch {
+    tbody.innerHTML = '<tr><td colspan="6">Could not load leaderboard.</td></tr>';
+  }
+}
+
+function renderSettingsModal() {
+  const ap = audio.getPrefs();
+  $('optMute').checked = ap.muted;
+  $('optMaster').value = Math.round(ap.master * 100);
+  $('optSfx').value = Math.round(ap.sfx * 100);
+  $('optMusic').value = Math.round(ap.music * 100);
+  $('optReduced').checked = settings.reducedMotion;
+  $('optNoFlash').checked = settings.disableFlashes;
+  $('optColorblind').checked = settings.colorblind;
+  $('optTouch').checked = settings.touchGestures;
+
+  const kb = $('keybindsList');
+  kb.replaceChildren();
+  for (const [actKey, label] of [
+    ['left', 'Move Left'],
+    ['right', 'Move Right'],
+    ['rotate', 'Rotate'],
+    ['down', 'Soft Drop'],
+    ['drop', 'Hard Drop'],
+    ['hold', 'Hold Piece'],
+  ]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const shown = settings.keys[actKey] === ' ' ? 'SPACE' : settings.keys[actKey];
+    btn.textContent = `${label}: ${rebindingAction === actKey ? 'Press key...' : shown}`;
+    btn.onclick = () => {
+      rebindingAction = actKey;
+      renderSettingsModal();
+    };
+    kb.append(btn);
+  }
+}
+
+async function toggleRankedQueue() {
+  audio.unlock();
+  audio.playSelect();
+  const btn = $('rankedBtn');
+  if (rankedPolling) {
+    clearInterval(rankedPolling);
+    rankedPolling = null;
+    await fetch('/api/ranked/queue', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({ action: 'leave', profileKey: authState.profileKey }),
+    });
+    btn.textContent = 'Classic Ranked 1v1 Queue';
+    $('status').textContent = 'Left Classic Ranked queue.';
+    return;
+  }
+
+  const poll = async (action) => {
+    const r = await fetch('/api/ranked/queue', {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify({
+        action,
+        profileKey: authState.profileKey,
+        name: $('name').value || authState.username || 'IMP',
+        skin,
+      }),
+    });
+    const d = await r.json();
+    if (d.matched) {
+      clearInterval(rankedPolling);
+      rankedPolling = null;
+      btn.textContent = 'Classic Ranked 1v1 Queue';
+      session = { code: d.code, token: d.token, id: d.id };
+      sessionStorage.setItem('bw-session', JSON.stringify(session));
+      lastEventId = 0;
+      $('lobby').hidden = true;
+      $('roomSection').hidden = false;
+      connectSSE();
+      if (d.state) render(d.state);
+      return true;
+    }
+    $('status').textContent = `CLASSIC RANKED QUEUE · Searching (${d.queueSize} in queue · Rating ${d.rating || 1000})...`;
+    return false;
+  };
+
+  btn.textContent = 'Cancel Ranked Queue';
+  const immediate = await poll('join');
+  if (!immediate) {
+    rankedPolling = setInterval(() => {
+      poll('status').catch(() => {});
+    }, 1000);
+  }
+}
+
+// Wire up all DOM buttons & inputs
+function wireEvents() {
+  $('create').onclick = () => enter('create');
+  $('soloBtn').onclick = () => enter('create', { mode: 'duel', bots: 1 });
+  $('join').onclick = () => enter('join');
+  $('rankedBtn').onclick = toggleRankedQueue;
+  $('start').onclick = () => { audio.playSelect(); act('start'); };
+  $('rematch').onclick = () => { audio.playSelect(); act('rematch'); };
+  $('switchTeamBtn').onclick = () => { audio.playSelect(); act('team'); };
+  $('addBotBtn').onclick = () => { audio.playSelect(); act('add_bot'); };
+  $('removeBotBtn').onclick = () => { audio.playSelect(); act('remove_bot'); };
+  $('leave').onclick = async () => {
+    try { await api('leave'); } catch {}
+    if (sse) { sse.close(); sse = null; }
+    disposeRenderer();
+    rendererAttempted = false;
+    session = null;
+    latestRoom = null;
+    sessionStorage.removeItem('bw-session');
+    audio.setMatchAmbience(false);
+    $('roomSection').hidden = true;
+    $('controls').hidden = true;
+    $('lobby').hidden = false;
+    $('status').textContent = 'Returned to lobby.';
+  };
+  $('oppToggleBtn').onclick = () => {
+    opponentsCollapsed = !opponentsCollapsed;
+    if (latestRoom) render(latestRoom);
+  };
+
+  // Topbar Modals
+  $('openVaultBtn').onclick = openVault;
+  $('openLeaderboardBtn').onclick = openLeaderboard;
+  $('openSettingsBtn').onclick = () => { openModal('settingsModal'); renderSettingsModal(); };
+  $('openAccountBtn').onclick = () => openModal('accountModal');
+  $('quickMuteBtn').onclick = () => {
+    audio.unlock();
+    const next = !audio.getPrefs().muted;
+    audio.setPrefs({ muted: next });
+    $('quickMuteBtn').textContent = next ? 'Audio: OFF' : 'Audio: ON';
+  };
+  $('quickMuteBtn').textContent = audio.getPrefs().muted ? 'Audio: OFF' : 'Audio: ON';
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.onclick = () => closeModal(btn.dataset.closeModal);
+  });
+
+  // Settings listeners
+  $('optMute').onchange = (e) => {
+    audio.setPrefs({ muted: e.target.checked });
+    $('quickMuteBtn').textContent = e.target.checked ? 'Audio: OFF' : 'Audio: ON';
+  };
+  $('optMaster').oninput = (e) => audio.setPrefs({ master: Number(e.target.value) / 100 });
+  $('optSfx').oninput = (e) => audio.setPrefs({ sfx: Number(e.target.value) / 100 });
+  $('optMusic').oninput = (e) => audio.setPrefs({ music: Number(e.target.value) / 100 });
+  $('optReduced').onchange = (e) => { settings.reducedMotion = e.target.checked; saveSettings(); };
+  $('optNoFlash').onchange = (e) => { settings.disableFlashes = e.target.checked; saveSettings(); };
+  $('optColorblind').onchange = (e) => { settings.colorblind = e.target.checked; saveSettings(); if (latestRoom) render(latestRoom); };
+  $('optTouch').onchange = (e) => { settings.touchGestures = e.target.checked; saveSettings(); };
+
+  // Account Auth forms
+  async function submitAuth(endpoint) {
+    const username = $('authUser').value.trim();
+    const password = $('authPass').value;
+    const msg = $('authMsg');
+    msg.textContent = 'Authenticating...';
+    try {
+      const r = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password, profileKey: authState.profileKey }),
+      });
+      const d = await r.json();
+      if (!r.ok) {
+        msg.textContent = d.error || 'Authentication failed';
+        return;
+      }
+      authState.authToken = d.authToken;
+      authState.username = d.username;
+      authState.profileKey = d.profileKey;
+      authState.profile = d.profile;
+      authState.unlocked = d.unlockedCosmetics || [];
+      localStorage.setItem('bw-auth-token', d.authToken);
+      localStorage.setItem('bw-username', d.username);
+      localStorage.setItem('bw-profile-key', d.profileKey);
+      $('name').value = d.username;
+      updateAccountBadge();
+      msg.textContent = `Signed in as ${d.username}.`;
+      setTimeout(() => closeModal('accountModal'), 500);
+    } catch {
+      msg.textContent = 'Network error';
+    }
+  }
+  $('loginSubmit').onclick = () => submitAuth('/api/auth/login');
+  $('registerSubmit').onclick = () => submitAuth('/api/auth/register');
+  $('logoutBtn').onclick = () => {
+    authState.authToken = null;
+    authState.username = null;
+    localStorage.removeItem('bw-auth-token');
+    localStorage.removeItem('bw-username');
+    updateAccountBadge();
+    $('authMsg').textContent = 'Signed out (Guest mode active).';
+  };
+
+  // Mobile Touch Controls
+  const controls = $('controls');
+  controls.replaceChildren();
+  for (const [label, moveAct] of [
+    ['◀', 'left'],
+    ['▶', 'right'],
+    ['↻ Rotate', 'rotate'],
+    ['▼ Down', 'down'],
+    ['⤓ Drop', 'drop'],
+    ['Hold', 'hold'],
+  ]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.move = moveAct;
+    b.textContent = label;
+    b.onclick = () => {
+      audio.unlock();
+      if (moveAct === 'drop') audio.playDrop();
+      else audio.playMove();
+      act('move', { action: moveAct });
+    };
+    controls.append(b);
+  }
+
+  // Optional Swipe/Tap Gestures on main board canvas
+  let touchStart = null;
+  $('mainCanvasWrap').addEventListener(
+    'touchstart',
+    (e) => {
+      if (!settings.touchGestures || !session || latestRoom?.phase !== 'playing') return;
+      const t = e.changedTouches[0];
+      touchStart = { x: t.clientX, y: t.clientY, time: Date.now() };
+    },
+    { passive: true }
+  );
+  $('mainCanvasWrap').addEventListener(
+    'touchend',
+    (e) => {
+      if (!touchStart || !settings.touchGestures || !session || latestRoom?.phase !== 'playing') return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStart.x;
+      const dy = t.clientY - touchStart.y;
+      const dt = Date.now() - touchStart.time;
+      touchStart = null;
+      if (Math.abs(dx) < 16 && Math.abs(dy) < 16 && dt < 240) {
+        audio.playMove();
+        act('move', { action: 'rotate' });
+      } else if (Math.abs(dx) > Math.abs(dy)) {
+        audio.playMove();
+        act('move', { action: dx > 0 ? 'right' : 'left' });
+      } else if (dy > 45) {
+        audio.playDrop();
+        act('move', { action: 'drop' });
+      } else if (dy < -45) {
+        audio.playSelect();
+        act('move', { action: 'hold' });
+      }
+    },
+    { passive: true }
+  );
+
+  // Keyboard Controls + Live Key Remapping
+  addEventListener('keydown', (e) => {
+    if (rebindingAction) {
+      e.preventDefault();
+      settings.keys[rebindingAction] = e.key;
+      rebindingAction = null;
+      saveSettings();
+      renderSettingsModal();
+      return;
+    }
+    if (!session || latestRoom?.phase !== 'playing') return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    const match = Object.entries(settings.keys).find(([, keyVal]) => keyVal.toLowerCase() === e.key.toLowerCase());
+    if (match) {
+      e.preventDefault();
+      const mv = match[0];
+      if (mv === 'drop') audio.playDrop();
+      else audio.playMove();
+      act('move', { action: mv });
+    }
+  });
+}
+
+// Smooth IMP animation loop (cycles approved frames 00..11 cleanly) + FPS badge updater
+setInterval(() => {
+  if (!settings.reducedMotion) {
+    impAnimFrame = (impAnimFrame + 1) % 12;
+    if (!$('lobby').hidden) {
+      $('impShowcaseImg').src = sprite(skin, 'standing', impAnimFrame);
+    }
+  }
+  const badge = $('fpsBadge');
+  if (badge) {
+    if (activeRenderer) {
+      const st = activeRenderer.getStats();
+      badge.textContent = `3D ${st.quality.toUpperCase()} · ${st.fps} FPS (${st.frameTimeMs}ms)`;
+    } else {
+      badge.textContent = `2D CANVAS · ${measured2dFps} FPS`;
+    }
+  }
+}, 240);
+
+// Resilient fallback poll (supplements SSE so state stays synced even behind strict proxies)
+setInterval(async () => {
+  if (!session || pollingBusy) return;
+  pollingBusy = true;
+  try {
+    render(await api('state'));
+  } catch (e) {
+    $('status').textContent = e.message;
+  } finally {
+    pollingBusy = false;
+  }
+}, 500);
+
+// Debug/verification hook for automated browser regression testing
+window.__BW_DEBUG__ = {
+  getSession: () => session,
+  getState: () => latestRoom,
+  getRendererStats: () => (activeRenderer ? activeRenderer.getStats() : { mode: '2d', fps: measured2dFps }),
+  getAudioStatus: () => audio.getStatus(),
+  setStage: (s) => (activeRenderer ? activeRenderer.setStage(s) : Promise.resolve()),
+  disposeRenderer: () => disposeRenderer(),
+};
+
+// Bootstrap
+initLobbyControls();
+wireEvents();
+applyBodyPrefs();
+refreshProfile();
+
+try {
+  const saved = JSON.parse(sessionStorage.getItem('bw-session') || 'null');
+  if (saved?.code && saved?.token) {
+    session = saved;
+    $('lobby').hidden = true;
+    $('roomSection').hidden = false;
+    api('rejoin')
+      .then((d) => {
+        connectSSE();
+        render(d);
+      })
+      .catch(() => {
+        session = null;
+        sessionStorage.removeItem('bw-session');
+        $('roomSection').hidden = true;
+        $('lobby').hidden = false;
+      });
+  }
+} catch {}

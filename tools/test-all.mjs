@@ -1,0 +1,2 @@
+import {spawnSync} from 'node:child_process';import {mkdtempSync,rmSync,readdirSync} from 'node:fs';import {tmpdir} from 'node:os';import path from 'node:path';
+const dir=mkdtempSync(path.join(tmpdir(),'bw-test-'));try{for(const f of ['prototype/test.mjs',...readdirSync('online').filter(x=>x.endsWith('.test.mjs')).map(x=>'online/'+x)]){const r=spawnSync(process.execPath,[f],{stdio:'inherit',env:{...process.env,PROFILE_FILE:path.join(dir,'profiles.json')}});if(r.status!==0)process.exitCode=1;}}finally{rmSync(dir,{recursive:true,force:true});}

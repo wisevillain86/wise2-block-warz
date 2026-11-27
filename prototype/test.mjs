@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {Board} from './core.mjs';
+let a=new Board(42),b=new Board(42);for(let i=0;i<20;i++){a.act('drop');b.act('drop');}assert.deepEqual(a,b);let c=new Board();c.grid[19]=Array(10).fill(1);c.grid[19][3]=0;c.grid[19][4]=0;c.spawn(1);c.act('drop');assert.equal(c.score,100);let d=new Board();let id=d.id;d.act('hold');assert.equal(d.held,id);let current=d.id;d.act('hold');assert.equal(d.id,current);for(let i=0;i<20;i++)d.act('left');assert.equal(d.x,0);console.log('PASS determinism, line clear, hold, boundary');

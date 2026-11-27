@@ -1,0 +1,1415 @@
+[
+  {
+    "path": "assets\\audio\\attack.wav",
+    "bytes": 13274,
+    "sha256": "5c07c60238ad41ce0891000093211deaae10db2ef426369cfbf2d28fc0f2ddd1"
+  },
+  {
+    "path": "assets\\audio\\clear.wav",
+    "bytes": 13274,
+    "sha256": "55739c379aa0766c5dfdb04c399cda09491e5044d8d73dcad11c3949a30b35ef"
+  },
+  {
+    "path": "assets\\audio\\elimination.wav",
+    "bytes": 13274,
+    "sha256": "0c17f8ec314780d466204ed23032cca86e84c172ae1a6483bd23e89235ed7ab0"
+  },
+  {
+    "path": "assets\\audio\\select.wav",
+    "bytes": 13274,
+    "sha256": "dabce55ba3e5fbe2e09150d9b715e076dcee5bb1f0f2ef37c6aa0545ae769860"
+  },
+  {
+    "path": "assets\\audio\\shield.wav",
+    "bytes": 13274,
+    "sha256": "fc90156256fa33bd23b850d77b76bce8b53504b782e5adf305368dbfca4e5212"
+  },
+  {
+    "path": "assets\\audio\\victory.wav",
+    "bytes": 13274,
+    "sha256": "65923581c7ee7468b302737a3c467eb69850ebaa072e581208b955c529981f58"
+  },
+  {
+    "path": "assets\\imp\\airborne_original.png",
+    "bytes": 2021327,
+    "sha256": "0672dbc02fffa753f4bd8b40d2fc5c4b9a0baa26612a5d6adeb97b148ce40c40"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\00.png",
+    "bytes": 164021,
+    "sha256": "8089619dee9b7a4393cfade65936c2bebd5c81bf75868b650a96ba47d7fd4063"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\01.png",
+    "bytes": 165253,
+    "sha256": "797f5311743e823eb855bc1e84a4a62637b8c233748d6b71e2c382750cd7c90c"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\02.png",
+    "bytes": 176233,
+    "sha256": "8fbb976ffb0e401ac84b10adfbf3dc184f5495e74e84d02f82ad2b2b54ed0706"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\03.png",
+    "bytes": 175139,
+    "sha256": "13bc37f96941e64cde9c76c979187bc85d642585240b259fdac6565ce652b29d"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\04.png",
+    "bytes": 161654,
+    "sha256": "0f72fa09d1ee3c90dc7b945a54c32a7e2466fb2d3553d070295b35613d8ad28f"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\05.png",
+    "bytes": 159027,
+    "sha256": "9b21d8083e8b2ef7bf55af93166a6c55e2c2f618d2652fc69752f8cb86522e6e"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\06.png",
+    "bytes": 181696,
+    "sha256": "2f7bfe49820c42bfaac0ca136a425811aaf9601ea3d99b55c38bb1f05967d42d"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\07.png",
+    "bytes": 160021,
+    "sha256": "fc686bbae526b14b7b9b2da111eb253c95a900dd92c9b945760fdbef3ba97c1d"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\08.png",
+    "bytes": 156638,
+    "sha256": "cdd575b22cb92863a4d75f4ecf0fd7f2a32dd7004c0270a750a940727e3ac5a4"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\09.png",
+    "bytes": 162712,
+    "sha256": "a5b9400fa6c890c120134d4290e6d1d4b4813bcc850082b512ae83198db07794"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\10.png",
+    "bytes": 163080,
+    "sha256": "4b83ca398bdf29de9366899c1df534ee2c98c64cb6d98abb9764025bba16e6ee"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\airborne\\11.png",
+    "bytes": 161773,
+    "sha256": "b22f44b91bec74763f7aae81121b5b1ea4f09d4284dbdf9c23ac568177302adf"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\00.png",
+    "bytes": 162180,
+    "sha256": "ed7e36c11cb5852d9607ea8b41eaf94969cee333e9fa33d274f4290ce0438d9f"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\01.png",
+    "bytes": 159659,
+    "sha256": "1506e4c5dd8611720ab727dc1853bcd9e2f881f78b659af9066cde31eacf442f"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\02.png",
+    "bytes": 159989,
+    "sha256": "f80353f5b53ea367b398aee0632e82cdd615b198beaa2c426f14ae2ee51dad18"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\03.png",
+    "bytes": 159860,
+    "sha256": "e0e30786169c7611809957bc24c5fa9305e58ae1cec3fa4f73fb8c6e02fb6171"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\04.png",
+    "bytes": 162954,
+    "sha256": "9bfc8651b2fe2f5ad751b5509e4d5cb197dfe4d192b45456d20add5545502734"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\05.png",
+    "bytes": 162283,
+    "sha256": "0134e876f658cebcf9d9fa1bda01ff69f94989184994d431a6f1997263563ee0"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\06.png",
+    "bytes": 152095,
+    "sha256": "c4bacf6678c4a6f4e6385614e3283a09a66528d20186c93ad0eb9416da56f0f3"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\07.png",
+    "bytes": 163835,
+    "sha256": "d41828b09f50c2588d05d806c4f818789182fcab55a46a5681822471e502117f"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\08.png",
+    "bytes": 156870,
+    "sha256": "413079b22c8abaf32c93732d8ab37064aa0275e8bfc7bfc43511c8dc735cde34"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\09.png",
+    "bytes": 164226,
+    "sha256": "3ee6475052a9fce2e3b4126bf257b07d99a1b84aa61cb6dcdab924eaafdb26e8"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\10.png",
+    "bytes": 161154,
+    "sha256": "f3e08c8c70ee6fa7bd99a46af4bb218ae5b6d0f51f48957b882ed0923982053e"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\seated\\11.png",
+    "bytes": 160282,
+    "sha256": "5f613d0252caea84d6fe2f36310bd737593d836db0cdb8d0df8e503a2fa53ce2"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\00.png",
+    "bytes": 144756,
+    "sha256": "1011200532bb75063435624efc0d19b5215d266cbb9e6e35f1166b4f4e53d0b4"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\01.png",
+    "bytes": 152240,
+    "sha256": "5a693c87fc2cea69a2396d652989add6ceb47cbf767d96154bd2dd1187b95ff4"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\02.png",
+    "bytes": 147812,
+    "sha256": "7384e881f6d3588ee810e7e14a1fd60aa3cf862760965ae9f833f0bd1f1709bb"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\03.png",
+    "bytes": 150970,
+    "sha256": "5d016dec058aa614ebb30ff6a3cc7387ca64e35ae2b30e366b06a0c7302fe86d"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\04.png",
+    "bytes": 157086,
+    "sha256": "8edfc613e4b73ed3afe9ecf15858a1912a8e3ee415fac6cef891c93318d5b14a"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\05.png",
+    "bytes": 158236,
+    "sha256": "7f54d5ec1068f78e5239416c0583edbe765ed1bf71e16d7181b5833061b0aae4"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\06.png",
+    "bytes": 157411,
+    "sha256": "d0e3c5317c6a823d694e0b4275bce6c36beed395dcff7f6c1a2df300b19348c4"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\07.png",
+    "bytes": 156328,
+    "sha256": "5f3cfbaf80e42917f608cd87dcd239a1614fc33963d2d3862e41244c72cf706f"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\08.png",
+    "bytes": 150825,
+    "sha256": "894f2a5eb4b0b95321ecd588c2a8811ecd8366b5c65393f1aeef45837c69b57d"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\09.png",
+    "bytes": 149004,
+    "sha256": "c5e8b8effc7f361e8e5d2fcd55ec15469c46a3a2e66024282ce086a906dfec4a"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\10.png",
+    "bytes": 146740,
+    "sha256": "de73e4161d216ca242cbf5091237fe61b0b9fbda65d65d0de13211d6513fe680"
+  },
+  {
+    "path": "assets\\imp\\cobalt\\standing\\11.png",
+    "bytes": 146896,
+    "sha256": "16146211078e2ff87f80dd0e89351959c19e8e4bb5de824852f78d90e7037ad5"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\00.png",
+    "bytes": 162143,
+    "sha256": "452a104e8bb0902fbff4c5adf9c1e2e0fe77122d54645d59ba7c5c359a36077f"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\01.png",
+    "bytes": 163662,
+    "sha256": "a2f6d860b348faedb7bd910127143312f2dbc80d8356f41189fadcd8e93dc032"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\02.png",
+    "bytes": 174423,
+    "sha256": "041f0d1ec9469d8f4e4172c130cbc6979567dde6a9dfdb53ec26ed61160ac4c5"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\03.png",
+    "bytes": 173365,
+    "sha256": "2fa45444bb3891e93c661fc4b4cd968af25f9f9af9ac4e6772bc8a7da8cd7529"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\04.png",
+    "bytes": 160365,
+    "sha256": "1c0621960be027481f50dbacddf69051c7bc392bbbd3ea1b8184bc61f0d921f3"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\05.png",
+    "bytes": 157597,
+    "sha256": "63cc7c069fdd1937ee159c9d1269f6e00222903b959bed83371f130afbe258e7"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\06.png",
+    "bytes": 180085,
+    "sha256": "3c415be1fc42ff389a6e40a05a45f2765064224a8c9632283e2a98648cf9ce3e"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\07.png",
+    "bytes": 158696,
+    "sha256": "2f31fa5259b2ea77f0c226faa1703f2ffe89bb9fde6e69b0a4668f0735707b85"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\08.png",
+    "bytes": 155054,
+    "sha256": "80b7207455230ab9c043acab9442f55cf4b5e5bf14d0b9238aecd2729cf31745"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\09.png",
+    "bytes": 160875,
+    "sha256": "cd80659a1b053d656d9433b77730cf1d90418dd1656c344887b46be9ae8bfd46"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\10.png",
+    "bytes": 161562,
+    "sha256": "03217eb201dcd9a0a0e937a69e5ceb7a0c9c629635428faa598ee2c9eb41c7df"
+  },
+  {
+    "path": "assets\\imp\\crimson\\airborne\\11.png",
+    "bytes": 160183,
+    "sha256": "f7386603309258512ff5404d5ca7e4953c1efe4a7f17a3fd57047735f96d5622"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\00.png",
+    "bytes": 160923,
+    "sha256": "90692b64c25bde821e7077f822769b26e82402036d3547584387298d85fe97ea"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\01.png",
+    "bytes": 158089,
+    "sha256": "6c1aded6ab53bec18fc79ced993d4163b329ed7eb29bd86788a4ba1b6994a0c1"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\02.png",
+    "bytes": 158644,
+    "sha256": "82beeafa8e0f3157c4a88b71239da910645822606a81aaacc60bfed61d54b748"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\03.png",
+    "bytes": 158416,
+    "sha256": "7ad2ef15cf5c793a236eb7fe490aaff4c7cfa77571fd4127cc7045038a6ef855"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\04.png",
+    "bytes": 161760,
+    "sha256": "bbda5c74e2b69180d8063aad11710600ed37f009c29728775e202af467b7d251"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\05.png",
+    "bytes": 161000,
+    "sha256": "f715a2f229b343738064b813f20ba325e9e3e2a0349e3acff2067359bc3236ee"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\06.png",
+    "bytes": 150607,
+    "sha256": "6202c11bdd1e9af11e2ed182dee77052c01d1ff84fbc68564040527b3aa6c6cf"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\07.png",
+    "bytes": 162475,
+    "sha256": "e19d7eecb9a786b0750e92148f6f6c0cd3222a29b72f1cb1c15259529c81baae"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\08.png",
+    "bytes": 155370,
+    "sha256": "d5fe4c67aa95da6e6bc474623ba02260782c464207fcb637fa75fa650c228152"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\09.png",
+    "bytes": 162883,
+    "sha256": "ce3fb6c293f06b8bbef67603027256eaa4d1213f054bac94263100db4acff21b"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\10.png",
+    "bytes": 159719,
+    "sha256": "2b796f80525e80ed5de9dff98ba84015b52a26eff30236d0d7fccfdcd2e4692c"
+  },
+  {
+    "path": "assets\\imp\\crimson\\seated\\11.png",
+    "bytes": 159042,
+    "sha256": "129537d95aef93f35327ac3bdaffee44df3968db26716b1c7860e3419eb49fa7"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\00.png",
+    "bytes": 143351,
+    "sha256": "b442422612a8e13d2b5ac445bb1dc2dc304d6ccbd5a6c3f6ad143437fc52f47b"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\01.png",
+    "bytes": 150860,
+    "sha256": "f896e724455737c5eb101d8759570a8995777106df5c0f041e59795c04803f55"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\02.png",
+    "bytes": 146601,
+    "sha256": "df0bf52a51fa883cf9936c083d740792353f2c847f1205562b631b9e1da41685"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\03.png",
+    "bytes": 149399,
+    "sha256": "646a05c1c42d4dbd602136ad8809b969c48fb10565d7e835831070515cddc174"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\04.png",
+    "bytes": 155862,
+    "sha256": "f065a996ffbd2b610b5d89f82690afa9bcf84cc3379ec61fda9bff74c147740c"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\05.png",
+    "bytes": 156836,
+    "sha256": "cd9122af83692fe38bba8876a5baa2511050d8fee5a254e9210f4fc4f86d7989"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\06.png",
+    "bytes": 156118,
+    "sha256": "dd28b3acc0f8b9aca271d1783efac26e504a3b16bfcaa3d11e9376334efd291a"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\07.png",
+    "bytes": 155122,
+    "sha256": "a8c28eafb442e852f301ed22b0cf486d8994c47f8408d7d5671bba66182d1f4f"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\08.png",
+    "bytes": 149652,
+    "sha256": "240662d43634ba5ee64e32ffc6fb4a1279c9c8f879f7c37858b6b717e784e354"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\09.png",
+    "bytes": 147677,
+    "sha256": "c0c1f0106674d3aa10e8021704980b1ab999c8e76c40acccb0c5649c4bfc141c"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\10.png",
+    "bytes": 145627,
+    "sha256": "3e6acdc7b0a43758f70ac360c963f95789b95451c7d8339e0a3c672e038c3f7d"
+  },
+  {
+    "path": "assets\\imp\\crimson\\standing\\11.png",
+    "bytes": 145457,
+    "sha256": "a6483b2db10337c04c790a7354c0ab1bce39d10e315f63f17b9175a22917a54a"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\00.png",
+    "bytes": 161188,
+    "sha256": "132c6844ff531cff5fd50ecda9435946e8dcc3289892e3506ffb217e16796bfe"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\01.png",
+    "bytes": 162322,
+    "sha256": "64c4e73e8ac03d431bdeec099951cae6fd5906a77ec4010f1d95316dcfee1203"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\02.png",
+    "bytes": 173407,
+    "sha256": "5c8a92dc476b5d515119376d679d421e77b5acf18586ce555853acc2d91f0404"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\03.png",
+    "bytes": 171988,
+    "sha256": "333af01f18d4e3b8c8498a11760cac58de4358f5d8bf2a723ffec979950c3b95"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\04.png",
+    "bytes": 159316,
+    "sha256": "47c75dc0e06e4e078146e1a2c0d1f95fe5de073d1fb62673dd2a95c4e5c5d63a"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\05.png",
+    "bytes": 156384,
+    "sha256": "f8dffae8162820585980870e0736c13dc144ecb53ab552c210ada9d45b1cb1aa"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\06.png",
+    "bytes": 178729,
+    "sha256": "96b01c681780dc6d5c86127a20669816335142feabf495a3776ed8039382f034"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\07.png",
+    "bytes": 157446,
+    "sha256": "33b1781ba87e30e4b05adf925d4233a06e52e133d618ce16e381ab0e971fdaac"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\08.png",
+    "bytes": 153983,
+    "sha256": "32c20aa1a6adc9bc450867f7119c530116c05bd899bc9dbae80802ed2f29fbf8"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\09.png",
+    "bytes": 159746,
+    "sha256": "7402e79627704938de0a53c6e52a0f0aee7eeb2c020f92976d99ad1fd9270bc5"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\10.png",
+    "bytes": 160394,
+    "sha256": "62662ff1ac09b8a9c9fcc88d9a3cf3757572ff2f5283069bd45e365bd0711e00"
+  },
+  {
+    "path": "assets\\imp\\emerald\\airborne\\11.png",
+    "bytes": 158985,
+    "sha256": "f9cc4363295398b3530c4b91cc66d48d85fa8664aa93263a03e7f900d769fd9d"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\00.png",
+    "bytes": 159619,
+    "sha256": "bec274080ff6217e37e5e75a8bbef49639b42d8ef001d67b50e267f5609082fc"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\01.png",
+    "bytes": 156932,
+    "sha256": "b6501e5f0214f4a1619b831c63316dd0dd01f4a82dffd6efd7603fbf40513914"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\02.png",
+    "bytes": 157504,
+    "sha256": "0ddc8a36338b8a592b432e1743352697cd245ce8664d4288f361ce87e3f1b1f4"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\03.png",
+    "bytes": 157235,
+    "sha256": "5d428d8bf7b5300a89cb17397ca8b965f04e98606721d296c461b809ca56bb80"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\04.png",
+    "bytes": 160511,
+    "sha256": "a322fd38fee52bf57530e13f03f41e19b75fbf830c8d2fe2e84e2872ef190b4e"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\05.png",
+    "bytes": 159620,
+    "sha256": "3064c4610eca2522a866a20af6f5c07757b3138dce308800303ddff5d4c4110b"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\06.png",
+    "bytes": 149361,
+    "sha256": "a7bcf29a22aa4f16ccc01ed1fdd2bae5ed1521524e40e26ee9ca0caaa4078b0f"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\07.png",
+    "bytes": 161306,
+    "sha256": "3ca164701f4fcb3c622a4d1e55774b059153463e1c6c73fed1631d9d9c4749db"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\08.png",
+    "bytes": 153928,
+    "sha256": "19dc785c65764269856f4cede8135edec49e7e5b420e21ffd7a8e800c5e0927b"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\09.png",
+    "bytes": 161685,
+    "sha256": "f3b43989b05dbf6259de0f9da681cce1fbc593b42669a3024c3c7ec979bb5924"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\10.png",
+    "bytes": 158399,
+    "sha256": "a265cc0bd7f84f2a1b847bf4c906b93d455edc27e4057ba6e19df7007469c6b4"
+  },
+  {
+    "path": "assets\\imp\\emerald\\seated\\11.png",
+    "bytes": 157876,
+    "sha256": "e3f386f389979de085728680648ebd9473a560cf2246d1b353414d49788178a3"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\00.png",
+    "bytes": 142217,
+    "sha256": "33487b19321858f2697037e431b934d4d0f8b385d9ddea1797e2680fa1b216fd"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\01.png",
+    "bytes": 149732,
+    "sha256": "fa0453d5c7036ea55f767bda71e2d93540d277d57d8a68cddf96aad06e59be4d"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\02.png",
+    "bytes": 145394,
+    "sha256": "0c7bae362b9aa1585c6cddf92ac2dd1101ad6373774e3ed0b6905e23adfadb78"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\03.png",
+    "bytes": 148476,
+    "sha256": "29025b84f2a3326781539d122d6d7c680eb063cfc69aebd46da74cbcbbf42f39"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\04.png",
+    "bytes": 154767,
+    "sha256": "91ec877efb6dc0fac71838b0b803587858333e47e5d336b0efbe70c63fef1284"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\05.png",
+    "bytes": 155819,
+    "sha256": "8f584fbe520c5d8b59ac6ed0a6f5acceacbefacb0fe3137c6200db5abfb73126"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\06.png",
+    "bytes": 154802,
+    "sha256": "09b741592f7c1f58d4d0692bc7a4640764f7ff4e161c868a255206eb1c62bd11"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\07.png",
+    "bytes": 153806,
+    "sha256": "f1733a3634d1f5f363cb94ff25c99af0f679d8851608f2ed39799be83132ba4a"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\08.png",
+    "bytes": 148588,
+    "sha256": "9f1387d956750982bc7fd479e8ff1a08a94c6a5ab0dcf3dc3117427f64d36bf8"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\09.png",
+    "bytes": 146515,
+    "sha256": "2a3efecc7eb9e08fb22500cfda84fda74846371433c1b3c7d37ef79bdd5062a1"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\10.png",
+    "bytes": 144293,
+    "sha256": "0bb6a9519fec33189368ca448f9b52eecd41a5f97569da1bf57ea5a3d8737472"
+  },
+  {
+    "path": "assets\\imp\\emerald\\standing\\11.png",
+    "bytes": 144412,
+    "sha256": "957b110fb51dee790cc75e49da81126e60ac3264ac0e3219e6975464fe5812ba"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\00.png",
+    "bytes": 165861,
+    "sha256": "d035d4467cc8420e4d3393eef41599078e95bf223dba2fce0c3afee437081a2d"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\01.png",
+    "bytes": 166771,
+    "sha256": "65109a69372edcb5f7709ed1451953fd465550feeb466012359c7b8f44abacd8"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\02.png",
+    "bytes": 178286,
+    "sha256": "a1d2c2ec201f9e7e09164365c1164c39357f5351836f23f01138a2a79b19fc5f"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\03.png",
+    "bytes": 177134,
+    "sha256": "8eca04e7c067568b18482188451d1da43b24f0273a4c12b07977f32a240defba"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\04.png",
+    "bytes": 163736,
+    "sha256": "ba7f9647afdcbf1675e111788d949f29aea08aa42729a61f2c243286ae3efbac"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\05.png",
+    "bytes": 160543,
+    "sha256": "7c0b96d76b259c8ccaadf9099bcf99c9d320af476add13e6f4f8a2275d715bba"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\06.png",
+    "bytes": 184806,
+    "sha256": "0fe5d732a82fbcc8000c9f20e6363f2f777750b31474d727cd9f563c328fa771"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\07.png",
+    "bytes": 161908,
+    "sha256": "7e5cf7279b3112f3e9e231867724cd58e502c9a92fd2a68cbeb319c162ef257d"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\08.png",
+    "bytes": 158941,
+    "sha256": "7b675d57b584d9a285090fdc62c4fe9e1e64f75ce57bc1bf37ae9f440f03be22"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\09.png",
+    "bytes": 164456,
+    "sha256": "be16e9ff498a6c7cccf7e6685d86d2a280a2c79017c02b6b2c73db25f88de8f1"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\10.png",
+    "bytes": 164922,
+    "sha256": "51e66ce01f011ad4757468bc6777099f87209dff6f15956e8167a3bd6c4fd205"
+  },
+  {
+    "path": "assets\\imp\\ivory\\airborne\\11.png",
+    "bytes": 163733,
+    "sha256": "4ff0bfa821b77e6e89d23c7132204344693b50149616f4f833e1ff4ab1e349e1"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\00.png",
+    "bytes": 166561,
+    "sha256": "0f3ff6b0ecc8f6e679b4990830998fa3762193eccfb3ee40f7788c827808b6ca"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\01.png",
+    "bytes": 165207,
+    "sha256": "1f4242744d54f2852b5bcb960b2f5569cfde5853fe1497ab80a4ffefb13ea32e"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\02.png",
+    "bytes": 164724,
+    "sha256": "c0e77aa4cb22853beb57ba720b39d0f8da133ba52b2d3ab7655fdcbc3eb0fc55"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\03.png",
+    "bytes": 163563,
+    "sha256": "749e8f32d4c10d827e845d526a1fe584d5c59ddf04eece061b60db14370ab3b6"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\04.png",
+    "bytes": 166727,
+    "sha256": "0d583393ca0aad1fc9515c84bcb9ef59621645b1a026af372004c1ecc5a94acb"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\05.png",
+    "bytes": 167366,
+    "sha256": "7722dd187272d04b662231f41bea936a992b300f7029658c5c66de991f911e7c"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\06.png",
+    "bytes": 157727,
+    "sha256": "b20364686873ce1d0d3e41198ed38e1e8d473c9bf73005ba3e340bace8b637a2"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\07.png",
+    "bytes": 168463,
+    "sha256": "ce00727808d5b9be2a12a2e19c7c07b39ce0958d230e5ee963dcb4d8432c0f8e"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\08.png",
+    "bytes": 163380,
+    "sha256": "e82bdccb85efc370cae85ea876127375f602228e61a85e765136623a2a573c50"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\09.png",
+    "bytes": 168195,
+    "sha256": "c334acc9b7261438c6f9b3fb11de4933476678314a4bf5794bb39183fda1d34f"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\10.png",
+    "bytes": 166762,
+    "sha256": "c3c778402d5ed99dda018543dddb14f434b7e37d038ae3531f04f501df4e3cb6"
+  },
+  {
+    "path": "assets\\imp\\ivory\\seated\\11.png",
+    "bytes": 165124,
+    "sha256": "eb412b67dd6b1324c64eb0f0d093ed0b8f5769a3aef23fd1efbea5942b192992"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\00.png",
+    "bytes": 147319,
+    "sha256": "5cc79c2a403e18a8b7abf746bae367962e8907766a7b4903703506a38a9c367a"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\01.png",
+    "bytes": 154528,
+    "sha256": "62f166baba5a4c0993a1c516261d2d0446ad3b22a43cf175acec1788d9e370b3"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\02.png",
+    "bytes": 150748,
+    "sha256": "aedcd804c08a296ba4bc3fae0be7ad9a079c347c39a99d33ae902de3fa323773"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\03.png",
+    "bytes": 153772,
+    "sha256": "890abd6073d1dbeae373b1d84de5e619cc0b5e9026bfc6826213a081e9103e5c"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\04.png",
+    "bytes": 159480,
+    "sha256": "07319193dbe4aabd51f552b091190d9a9b26fe176e760ecf9c600434f83d8bac"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\05.png",
+    "bytes": 160893,
+    "sha256": "f3dd62885efea7b786a7a5652fb81da006e0ad80f974d2a319a460d31e615dd8"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\06.png",
+    "bytes": 159541,
+    "sha256": "d6583f28d50ff86dbbd3bde59f1a1eab7d5853654094ad4b8a8b77136473b985"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\07.png",
+    "bytes": 158887,
+    "sha256": "dec9c438136bca80fd96c0ed7fc27d8e587ee1a1e19832cf721718b104f3cd90"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\08.png",
+    "bytes": 153476,
+    "sha256": "a7e3e8e48765b7e5770ff858d9184868b654a1b86c310ea95af442e29a20e0ca"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\09.png",
+    "bytes": 151540,
+    "sha256": "6499f6e4eec0b1cad0213b994084a8a6b9cd64a026f5d8051fd40f06ea72cdf1"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\10.png",
+    "bytes": 150738,
+    "sha256": "13413a2443d46c92c0e4fd93ead225d8ad37cd3ad941e921bb24d649df115116"
+  },
+  {
+    "path": "assets\\imp\\ivory\\standing\\11.png",
+    "bytes": 150213,
+    "sha256": "1015893b84411ea17a58e6466ca6bdcc075a260d3bd40025907a338e591445ec"
+  },
+  {
+    "path": "assets\\imp\\manifest.json",
+    "bytes": 390,
+    "sha256": "d37798d410256f7af005ab87322edc5de0468913f89c517c2a8669522b5e36ed"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\00.png",
+    "bytes": 160299,
+    "sha256": "194b1b2fa3ff749d3ebef0f52732076b3c9d2e8d007d73764dfc4835d831293c"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\01.png",
+    "bytes": 161584,
+    "sha256": "b954511bfcf891f23d5796cad2bc7e4e354462920c0ce5615e25748ddf70f217"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\02.png",
+    "bytes": 172300,
+    "sha256": "80ddcfa0d81fdf0810140d2c976da89d1fc1cd16947bc433d2087f7e75e0e128"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\03.png",
+    "bytes": 170925,
+    "sha256": "bc5c9cb44e3e145208c312c097c179e86d7613edd8360225a341c2ec258e917a"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\04.png",
+    "bytes": 158129,
+    "sha256": "a07c29f55130591dc2361b91c2b6204d852e3b3d9bf20e64efd03332b4fba243"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\05.png",
+    "bytes": 155378,
+    "sha256": "45b07d84d930c7d81d7d46e2c8b121fb475e4b445febbfc26187ed4a56620709"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\06.png",
+    "bytes": 177225,
+    "sha256": "046a6ea875478b5918b7bc3ae860c350ec6c9fc7cbdf26139a786a90fdf68418"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\07.png",
+    "bytes": 156340,
+    "sha256": "58bf4fc3afb7418968e279d91f4d0dcb9d3979bac7e9b3f2e701eb1f2a34ff26"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\08.png",
+    "bytes": 153044,
+    "sha256": "1e4005e779efec76f3e042469333d1d333c8980f80752972d2a52a325b1ef325"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\09.png",
+    "bytes": 158997,
+    "sha256": "ecf3bb193587fca07804c91c2abda2251b310619f83e6ee1c433d3f77e5dc1e3"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\10.png",
+    "bytes": 159331,
+    "sha256": "dec7aa4cfc075068c6eb156420394f1346d3e63af8292620201c25845c1e899f"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\airborne\\11.png",
+    "bytes": 158178,
+    "sha256": "e03973df906075b30d53cab813771e81d0f67e7a96d344ec2049c35abdf5a1e0"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\00.png",
+    "bytes": 157902,
+    "sha256": "d35c618634fe55c806ba8f5c59df7dddc02e624b032828fc680d3fdd0e05ed0f"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\01.png",
+    "bytes": 154772,
+    "sha256": "4dc4c02adf25de5e1309536531ba87f2771b53d97874e84e975f19ed639e2a16"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\02.png",
+    "bytes": 155759,
+    "sha256": "9e8e5bca5856de663284e060c8bb3fbd19562e6b2d67aa70db35ba0b7a84cbcd"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\03.png",
+    "bytes": 155655,
+    "sha256": "0a14d8b52bd211d2186f142afc8e2e33a4cfd63ec9213825119507d39ede4f99"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\04.png",
+    "bytes": 158772,
+    "sha256": "7b12f8ce5c85835cdc6cea377168c7e5a5df00e986f23951f301da97500907e6"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\05.png",
+    "bytes": 157837,
+    "sha256": "6d9d0d47bded63ab0b2745de2b0a9f1c772d682d767927be98fa71cf6f6cd57e"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\06.png",
+    "bytes": 147725,
+    "sha256": "551c44af970b23569b635624dbb99a2d2ef70b46472a1f9c413e1e543bc1e794"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\07.png",
+    "bytes": 159473,
+    "sha256": "3f766cfd748ae526d9a7b6fe5844fad702d093215042e1bfead0d72f4107c52f"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\08.png",
+    "bytes": 151855,
+    "sha256": "d5b44938ffd2738b918ff18583c1d567369c5ca3f854c6821f71c4ac6ee829fd"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\09.png",
+    "bytes": 160069,
+    "sha256": "4bfb43cf14194f9e5b4a3dc408f4ffc74e913974306fe4e8fdd0c6baf0be9ccb"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\10.png",
+    "bytes": 156487,
+    "sha256": "2751da3aa702cc7b78ea84f2587c2dbbaee25cd3c9b43006d86917d3495283b4"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\seated\\11.png",
+    "bytes": 156159,
+    "sha256": "fca142390c41085e21d7afd00066d0adb2b09d7a89e7635b748470660af05126"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\00.png",
+    "bytes": 141007,
+    "sha256": "e941f42cf6ae9c469e37cdfa38692093b00fba6a7e68cd029de4ad96de0a6c14"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\01.png",
+    "bytes": 148731,
+    "sha256": "04b84e565aa7d026bc2c46a2402c2df12cade4673c725fa2fcd77e08d47d4363"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\02.png",
+    "bytes": 144207,
+    "sha256": "b5fa197d218b526b1097781c09b74b6594604373dcf752d6fda6177a3e7b2bc5"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\03.png",
+    "bytes": 147125,
+    "sha256": "407ac5fecc2425af5609ac808576c828af9eaa9c0079e22881fa724f087156f9"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\04.png",
+    "bytes": 153423,
+    "sha256": "1f3a6f0dbb1dfedb5d30518710f85482ead53d97d9871f894a07733cdf4461a9"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\05.png",
+    "bytes": 154316,
+    "sha256": "0d9b4a9350d2463ec501cbc65154d6b360bf97eb80d34471ea521991761ee28e"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\06.png",
+    "bytes": 153566,
+    "sha256": "fc7279f1dbfc5312eadf31172220625a05765237d422ade941c383cbbb4a84bd"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\07.png",
+    "bytes": 152626,
+    "sha256": "be058c8123abd2ae3740a4392c5c1b34dd615cc71df6ea7f740570ae816136b8"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\08.png",
+    "bytes": 147458,
+    "sha256": "f9b7c404d36a48b44b5cc2d7411fa3a51526410104628e177dd5b9aac22781c4"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\09.png",
+    "bytes": 145471,
+    "sha256": "63603e842d3e09cbba77ddb9448cc009a138357be4c37a2f75556392e951f146"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\10.png",
+    "bytes": 142669,
+    "sha256": "0e8e483a2e020ec3258a86ce9af9cfebab05571bc18fcfad44dae00f8c730d72"
+  },
+  {
+    "path": "assets\\imp\\obsidian\\standing\\11.png",
+    "bytes": 143187,
+    "sha256": "b6a8e5b29b8925c55f523c4ef6ff3797527d62d5ac38bd6e002016b148586fb7"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\00.png",
+    "bytes": 164744,
+    "sha256": "5c51e46a11f32b4128bb6001cfab7858921d4152a7d5d7af9a6d5ca0da784bea"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\01.png",
+    "bytes": 166047,
+    "sha256": "0e9cafae7632df081d93cb87ed5a4ac9d5ecdebb9b26b0b99f53364180a6ba7a"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\02.png",
+    "bytes": 177233,
+    "sha256": "71c97fece5502f69c0ef0ee17817ea543651c0c689c29ed49f7022ad2a8b25f7"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\03.png",
+    "bytes": 175914,
+    "sha256": "84b5d14688348559c78ef2142a7d4bbf573f673ec72bf546f76614dba2707f7d"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\04.png",
+    "bytes": 162741,
+    "sha256": "e6448d6f03cb036c292ec58ccbaee2dbdc44e0025b556a4517f1184ad4c78d7e"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\05.png",
+    "bytes": 159941,
+    "sha256": "40c740b8d3e713cb8be2cdaf9c6b96a6663a024e822b8f45ac3a47cd627ea92f"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\06.png",
+    "bytes": 182766,
+    "sha256": "5af252a5373fd5d63edc1051747e347601eddf3dd142814cd0c35b5745b8fda0"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\07.png",
+    "bytes": 161059,
+    "sha256": "c2fd061e11760af8311de52a318398d42d12698a68e11859c208b0e52e37a164"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\08.png",
+    "bytes": 157535,
+    "sha256": "e25cf24f58f17bd42694c15ed32ae643e9ecf26783ea2480ed869c79b63ac8e0"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\09.png",
+    "bytes": 163441,
+    "sha256": "8c92a2ba49efa8e3182c3407f62e1bd7379c71a3711e250d9baeb90f9d5fc180"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\10.png",
+    "bytes": 163881,
+    "sha256": "67532856c30d72378046b16d51a465317c9bf79a64108cdfa2c99c34b911eb66"
+  },
+  {
+    "path": "assets\\imp\\phantom\\airborne\\11.png",
+    "bytes": 162592,
+    "sha256": "135b2ffcb04d06fc597ee0c1fcbffa73653f8d47850fd16f70d83cec580d8c25"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\00.png",
+    "bytes": 163453,
+    "sha256": "6eeb61c0d78a08f393e70ff4c2f31eba40a97b67ed1acd414ac6040dfb9d69e8"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\01.png",
+    "bytes": 160953,
+    "sha256": "c67cf50dd55e4876ffa7e61af49fb3eb17c291a28df422087c0135cd8fca0ab4"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\02.png",
+    "bytes": 161052,
+    "sha256": "aee08819cefd7484afecdd4e7b015e840a6387cebf2befe3cdd7e4e776493bd1"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\03.png",
+    "bytes": 160834,
+    "sha256": "a6439138043ead2d09c81e38b2b841dd7223e9d6fb4fabdb192dabe1ec7096c9"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\04.png",
+    "bytes": 164057,
+    "sha256": "e872c5b6a1275a592fee10914402111231b10b4f763607751ee91b3717e4bc15"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\05.png",
+    "bytes": 163413,
+    "sha256": "533a301452c5a3ec35d967a86fb0ff1781fb509a4176568932a7274f15fbd775"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\06.png",
+    "bytes": 153318,
+    "sha256": "0b3712e2adad859b480822275cf95bfec8c34308c473fe3ad37ceaa5f3bed3f9"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\07.png",
+    "bytes": 165050,
+    "sha256": "3bc415636a63ff0bc0acab6d5026532b28c43784070246e590bd99c899aa1b23"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\08.png",
+    "bytes": 158003,
+    "sha256": "c26a3a82b12e0ea999e3c20247a0f323c4e244b9fc93e87c7928ccfec330b041"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\09.png",
+    "bytes": 165325,
+    "sha256": "e2ee18dabff01cb6d176a88c8894defff27dc91d2d6ada855d057882c242bb45"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\10.png",
+    "bytes": 162417,
+    "sha256": "3a339b089c36c8a29b842f9380ac976db1c09768b405c5a4065e1bfe13a8cdf5"
+  },
+  {
+    "path": "assets\\imp\\phantom\\seated\\11.png",
+    "bytes": 161327,
+    "sha256": "d8e48d64332114efde3dd9340ca84ab22419e9e74d0d7265f9bea62184a6ce58"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\00.png",
+    "bytes": 145742,
+    "sha256": "7d1bdec3c93857644932dab38beebd18f41f6e82cac91464628a4d1912a3daf4"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\01.png",
+    "bytes": 153253,
+    "sha256": "aef180d570ffdf35394be59f6a40e166739fcf9d37aea4cf2c5ac0141bf4ef5e"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\02.png",
+    "bytes": 148852,
+    "sha256": "a362452b882f2b9413c1636c79d283608fa13c2e2544ab6f62b8b4d15d8b7f4e"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\03.png",
+    "bytes": 151914,
+    "sha256": "c074ed37cc964aad85fe1d1fc26b6c278c89714046d67c3709032bedbdff32aa"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\04.png",
+    "bytes": 158035,
+    "sha256": "c97dd075659a69c7ad18a7e75316ff3fa75dbd7c1cd8bf07d98ef5d044f0c032"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\05.png",
+    "bytes": 159368,
+    "sha256": "5b5e8ce3241e728da911c5302eba4b1872952a7fd53350840d4bee2d3dffe98d"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\06.png",
+    "bytes": 158440,
+    "sha256": "c6b26f99a46fa090cb942d66797075ff8d1f4f749744412c3a746163d166fda1"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\07.png",
+    "bytes": 157360,
+    "sha256": "660e5699c7c68cfad796e1cd8ee5555b56a276494cc7b2ae220670531bcdfbf8"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\08.png",
+    "bytes": 151833,
+    "sha256": "0c109eefe36e90445364c4a54905308cea9a407647a6f5804c5babacbbde9690"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\09.png",
+    "bytes": 149925,
+    "sha256": "d8ad4c08f05f309b6a608774e4c183793ee66db4a41f35f555e244b882fca2d8"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\10.png",
+    "bytes": 147752,
+    "sha256": "acc2f83560cd34ae2845434c8a698a02c126e16f3dfafc80f63cf8cbb7cdf43f"
+  },
+  {
+    "path": "assets\\imp\\phantom\\standing\\11.png",
+    "bytes": 147941,
+    "sha256": "b13087f132949c51e43206e55d8b3ddd24bbe03760c0eebd6105df6908e7fee9"
+  },
+  {
+    "path": "assets\\imp\\seated_original.png",
+    "bytes": 1993824,
+    "sha256": "724621b2b21b3c839d95462ab1927f63d4b65f1b4b0a621c20050e6bddb72f7c"
+  },
+  {
+    "path": "assets\\imp\\standing_original.png",
+    "bytes": 1858104,
+    "sha256": "83cef07db9c0cbad4504170b667e40a8dfe1259dbd7aafbb6f936d00f77b1dc1"
+  },
+  {
+    "path": "assets\\meshes\\arena_championship.glb",
+    "bytes": 8920,
+    "sha256": "c5b9fa1cce16fa01e234b4b9e154f0e7dff790af6755fdf167b0b4985663bd1c",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\arena_distorted.glb",
+    "bytes": 8956,
+    "sha256": "73d77a5696d5cc11a55ac98c8a859e99b7b8d0ed4f9abdc3d4e818fe10f9793b",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\arena_forge.glb",
+    "bytes": 8920,
+    "sha256": "c3b62f30d778b8540e2b8815e0e83c85d10ba07c86d3a1e250a401472aac1703",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\arena_horizon.glb",
+    "bytes": 8888,
+    "sha256": "a83d1440af984a31c1363dab9caa125783dafc2370a218d8b3fea00159a26f43",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\arena_neon.glb",
+    "bytes": 8956,
+    "sha256": "427b4dc73b4d4bc4e327c394c46380072854081d43940d89920a02fefe11c13c",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\arena_temple.glb",
+    "bytes": 8924,
+    "sha256": "c643c8f23cdd01d43c8ee710d328d00708fce5727931dc22c385ef80f01bc3c6",
+    "meshes": 15,
+    "nodes": 16
+  },
+  {
+    "path": "assets\\meshes\\block_blue.glb",
+    "bytes": 3236,
+    "sha256": "4c4e9a4d677c7e64c5f3f3a03a4499c862f0dd0227cfcc5d6a9fbfae7cf15056",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_crimson.glb",
+    "bytes": 3304,
+    "sha256": "aea90543b28e4d005d80e8e2cf6c6bdfe46af405dccd0c0273ceefd1c42faa0b",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_cyan.glb",
+    "bytes": 3268,
+    "sha256": "aa12af7d0a05b6f73d44042188b81606bcdcd77639a198387bc47cf506de1b35",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_gold.glb",
+    "bytes": 3268,
+    "sha256": "eab4e00fbee1c8a49a9b25563ce2f989fcc46613888fa1d0d793f2a33b36d688",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_green.glb",
+    "bytes": 3272,
+    "sha256": "7acc3b38041cc89e713becf0200177257d3f6104db5a405e185385d1795f47e9",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_ivory.glb",
+    "bytes": 3300,
+    "sha256": "da2eacc9b9a1e7d31816aadcc6cd65b3b1894a7099295fedab201bfc4e2cfa26",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\block_violet.glb",
+    "bytes": 3304,
+    "sha256": "268f50da757eae014fabbf95a86266db0c309371c8018d3c41df6466aaa71214",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\meshes\\board_frame.glb",
+    "bytes": 3796,
+    "sha256": "9011d5c02e436c09a3cc3d80673701846638ff9f9ca6c67e565ad6eecb3c57a8",
+    "meshes": 5,
+    "nodes": 6
+  },
+  {
+    "path": "assets\\phase2\\carbon_weave.png",
+    "bytes": 1265,
+    "sha256": "bee1520d1ee19e62976970b577001e303de5a28a6dbdecd9d550515fa5ac427d"
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_blue.glb",
+    "bytes": 6340,
+    "sha256": "f01d70d1c5c17e267209621480dfc67720e6d3edad4d9c1338084fd9be6ee220",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_cyan.glb",
+    "bytes": 6356,
+    "sha256": "2ef3b8cebb5a798fb58cf60139c81331b2ff04b9b844dd6dccb2b08e73b85aec",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_gold.glb",
+    "bytes": 6344,
+    "sha256": "685689fd6af36797961377c769c18a71e95fe2fe9963751b19e85d85325d5eca",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_green.glb",
+    "bytes": 6372,
+    "sha256": "66229c531b5b3093f0dc62d84e81ffa5fe8643b942bdc0e137291a05a350d572",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_ivory.glb",
+    "bytes": 6340,
+    "sha256": "c4af894521036c4d0ec346425787d1c5ae6da355027643992d71dcb4f65264c4",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_red.glb",
+    "bytes": 6376,
+    "sha256": "1e5bbfbfa1ac07904c364982f3f4a895e00c90647a6e15bb36d323a0ae7143bd",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\energy_pylon_violet.glb",
+    "bytes": 6372,
+    "sha256": "23e63e21458eac1d027bdb3714e194106ae45d5789bb55013f4c4f6e6a9edad1",
+    "meshes": 4,
+    "nodes": 5
+  },
+  {
+    "path": "assets\\phase2\\obsidian_blue.glb",
+    "bytes": 5744,
+    "sha256": "748b6af4c7bed7d6369594deb1e1251e90a31c8a90974808b4eb6ff24e6ea3b0",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_cyan.glb",
+    "bytes": 5744,
+    "sha256": "54f662611ef7265c86596ff424dc7f6af14d7cc8344b0141d8e0348525f210b0",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_gold.glb",
+    "bytes": 5732,
+    "sha256": "6a23e20105358a713206a0388597d7546a59ecf2aff91ad8efa4ee59ef94f558",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_green.glb",
+    "bytes": 5748,
+    "sha256": "2dfae6d862be06ebaa32da6f233e8098b0281f81ea4801f5c4cd5d79fb784aee",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_ivory.glb",
+    "bytes": 5744,
+    "sha256": "98aeec599d593d50acbf47cd2083eb5bf0818040750d1455b06b5521998d89ac",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_red.glb",
+    "bytes": 5764,
+    "sha256": "74fd7651d63aa6b174ccfd0ab92518ee4938827aae6eedbafab473f3d639cae3",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\obsidian_violet.glb",
+    "bytes": 5760,
+    "sha256": "53d3241cd479d7580a0aa0799c21d67ba96883550b8d83a62e253b7f2c236bf6",
+    "meshes": 7,
+    "nodes": 8
+  },
+  {
+    "path": "assets\\phase2\\stage_championship.glb",
+    "bytes": 14612,
+    "sha256": "805358544567dfda2b29ac17f2e628b047519144b4c2f4a66ef7dba6e692dea0",
+    "meshes": 6,
+    "nodes": 7
+  },
+  {
+    "path": "assets\\phase2\\stage_distorted.glb",
+    "bytes": 11200,
+    "sha256": "4bebce41918f619d67a86044cae7c24b93aa5a5b0f4a0f1b8b2ff2e12abae859",
+    "meshes": 11,
+    "nodes": 12
+  },
+  {
+    "path": "assets\\phase2\\stage_forge.glb",
+    "bytes": 17152,
+    "sha256": "f5fc0d4de60ff7084376f0bc48cbe21740d278f2f27f171691d48cde8a278132",
+    "meshes": 17,
+    "nodes": 18
+  },
+  {
+    "path": "assets\\phase2\\stage_horizon.glb",
+    "bytes": 22692,
+    "sha256": "f3e0fac5709fdf4cbcf257aa6430136f58caa6ef905e82c09c14a8112b8203ab",
+    "meshes": 33,
+    "nodes": 34
+  },
+  {
+    "path": "assets\\phase2\\stage_neon.glb",
+    "bytes": 18556,
+    "sha256": "9dcf018a6b8dfc35868dc38cc18dad45148239741480aed8e6b864516fedc045",
+    "meshes": 25,
+    "nodes": 26
+  },
+  {
+    "path": "assets\\phase2\\stage_temple.glb",
+    "bytes": 8276,
+    "sha256": "e3a8de13cc4b67992cd8a4ae5f55455d7a7c91fcd0b45503d02f878de448d310",
+    "meshes": 5,
+    "nodes": 6
+  },
+  {
+    "path": "assets\\reference\\battle-concept.png",
+    "bytes": 2882176,
+    "sha256": "a9c7703319c0219daaad40d2068c901cb8b40a0f0d165b905819395e96e73efd"
+  },
+  {
+    "path": "assets\\ui\\attack.svg",
+    "bytes": 266,
+    "sha256": "f7aeb70f7984f574422ebee224f7ff6967a16a07b1476b16a300c5714cafaf1f"
+  },
+  {
+    "path": "assets\\ui\\bomb.svg",
+    "bytes": 268,
+    "sha256": "bb044f04afff6beb6b0ca8a616cc38484685139808552beebb1425104b9b68fd"
+  },
+  {
+    "path": "assets\\ui\\freeze.svg",
+    "bytes": 265,
+    "sha256": "eeab2903fb4ad53e46c1659637cc7837b4a467cc75c69e4d2120f1612f073bf9"
+  },
+  {
+    "path": "assets\\ui\\rescue.svg",
+    "bytes": 280,
+    "sha256": "802215966e838489fd748e715a1c4fd94d7059e2913398a5a8c4921e97af6dd6"
+  },
+  {
+    "path": "assets\\ui\\reversal.svg",
+    "bytes": 264,
+    "sha256": "91dadb0a85f080f4417b559bf196885a1a144a460180aa212dd8c7750d744b59"
+  },
+  {
+    "path": "assets\\ui\\shield.svg",
+    "bytes": 278,
+    "sha256": "1db150016020778116c867fcf1d5e49f9fb05e544e7001b28d9e1f2bab499964"
+  },
+  {
+    "path": "assets\\ui\\wordmark.svg",
+    "bytes": 534,
+    "sha256": "e3e6030c5d9d005645efab9ecfd5a5698346257d71c76d95f717323f4de7b24c"
+  }
+]

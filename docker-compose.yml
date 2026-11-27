@@ -1,0 +1,41 @@
+services:
+  blockwarz:
+    build: .
+    container_name: wise2-block-warz
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DATA_DIR: "/app/data"
+      TRUST_PROXY: "1"
+      # Set a strong 64-hex secret in production .env (never commit secrets to git):
+      AUTH_SECRET: "${AUTH_SECRET:-}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-}"
+    volumes:
+      - bw_data:/app/data
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: wise2-block-warz-proxy
+    restart: unless-stopped
+    depends_on:
+      blockwarz:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  bw_data:
+  caddy_data:
+  caddy_config:

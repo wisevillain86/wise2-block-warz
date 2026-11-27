@@ -1,0 +1,24 @@
+# WISE² BLOCK WARZ — Caddy Automatic HTTPS Reverse Proxy
+# Replace {$BW_DOMAIN:localhost} with your production hostname (e.g., blockwarz.wise2.net).
+
+{$BW_DOMAIN:localhost} {
+    encode zstd gzip
+
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "no-referrer"
+    }
+
+    # Unbuffered Server-Sent Events stream for real-time match updates
+    handle /events* {
+        reverse_proxy blockwarz:8080 {
+            flush_interval -1
+        }
+    }
+
+    handle {
+        reverse_proxy blockwarz:8080
+    }
+}
