@@ -154,10 +154,22 @@ try {
   }, null, { timeout: 20000 });
   const statsForge = await p1.evaluate(() => window.__BW_DEBUG__.getRendererStats());
   record(
-    'Babylon 3D loads board frame, stage_forge.glb, pylons, and all 7 obsidian block GLBs',
-    statsForge.assetsLoaded.frame && statsForge.assetsLoaded.stage && statsForge.assetsLoaded.pylons && statsForge.assetsLoaded.blocks === 7,
-    JSON.stringify(statsForge.assetsLoaded)
+    'Babylon 3D loads board frame, stage_forge.glb, pylons, PBR textures, 3D IMP rig, and all 7 obsidian block GLBs',
+    statsForge.assetsLoaded.frame &&
+      statsForge.assetsLoaded.stage &&
+      statsForge.assetsLoaded.pylons &&
+      statsForge.assetsLoaded.pbrTextures &&
+      statsForge.assetsLoaded.impRig &&
+      statsForge.impRig?.joints === 16 &&
+      statsForge.assetsLoaded.blocks === 7,
+    JSON.stringify({ ...statsForge.assetsLoaded, impRig: statsForge.impRig })
   );
+
+  // Trigger articulated 3D IMP perk pose & verify ImpPresentation state machine
+  await p1.evaluate(() => window.__BW_DEBUG__.setImpState('perk', 9001));
+  await p1.waitForTimeout(180);
+  const rigState = await p1.evaluate(() => window.__BW_DEBUG__.getRendererStats().impRig);
+  record('Articulated 3D IMP skeletal rig responds to perk event', rigState?.state === 'perk', JSON.stringify(rigState));
 
   // Play keyboard inputs on P1 so blocks stack & show ghost/3D blocks
   for (const key of ['ArrowLeft', 'ArrowUp', ' ', 'ArrowRight', 'ArrowRight', ' ', 'c', 'ArrowDown', ' ']) {
@@ -183,6 +195,11 @@ try {
       { timeout: 15000 }
     );
     report.stagesVerified.push(stg);
+    if (stg === 'distorted') {
+      await p1.waitForTimeout(400);
+      await p1.screenshot({ path: path.join(shotsDir, '06_3d_stage_distorted.png') });
+      report.screenshots.push('docs/screenshots/06_3d_stage_distorted.png');
+    }
   }
   await p1.waitForTimeout(500);
   await p1.screenshot({ path: path.join(shotsDir, '03_3d_stage_championship.png') });

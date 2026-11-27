@@ -40,6 +40,9 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
   '.wav': 'audio/wav',
@@ -1007,7 +1010,7 @@ const server = http.createServer(async (req, res) => {
 
     // Static asset serving with strict allowlist + path traversal defense
     const staticOk =
-      /^\/(?:$|online\/(?:index\.html|progression\.mjs|arsenal\.mjs|renderer\.mjs|audio\.mjs|client\.mjs|ui\.css)$|assets\/|vendor\/babylon\.mjs(?:\.LEGAL\.txt)?$)/.test(
+      /^\/(?:$|online\/(?:index\.html|progression\.mjs|arsenal\.mjs|renderer\.mjs|audio\.mjs|client\.mjs|ui\.css|imp-presentation\.mjs|imp-motion\.mjs|imp-rig\.mjs)$|assets\/|vendor\/babylon\.mjs(?:\.LEGAL\.txt)?$)/.test(
         u.pathname
       );
     if (!staticOk) return send(req, res, 404, { error: 'Not found' });

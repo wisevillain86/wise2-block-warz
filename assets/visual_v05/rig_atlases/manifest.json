@@ -1,0 +1,86 @@
+{
+  "cellSize": 384,
+  "columns": 10,
+  "rows": 10,
+  "frameCount": 92,
+  "anchor": [
+    192,
+    360
+  ],
+  "clips": {
+    "idle": {
+      "start": 0,
+      "count": 8,
+      "fps": 8,
+      "loop": true
+    },
+    "walk": {
+      "start": 8,
+      "count": 12,
+      "fps": 12,
+      "loop": true
+    },
+    "run": {
+      "start": 20,
+      "count": 12,
+      "fps": 16,
+      "loop": true
+    },
+    "takeoff": {
+      "start": 32,
+      "count": 6,
+      "fps": 18,
+      "loop": false,
+      "next": "airborne"
+    },
+    "airborne": {
+      "start": 38,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "land": {
+      "start": 46,
+      "count": 6,
+      "fps": 18,
+      "loop": false,
+      "next": "idle"
+    },
+    "perk": {
+      "start": 52,
+      "count": 12,
+      "fps": 18,
+      "loop": false,
+      "next": "idle"
+    },
+    "damage": {
+      "start": 64,
+      "count": 6,
+      "fps": 15,
+      "loop": false,
+      "next": "idle"
+    },
+    "victory": {
+      "start": 70,
+      "count": 12,
+      "fps": 12,
+      "loop": false,
+      "next": "idle"
+    },
+    "defeat": {
+      "start": 82,
+      "count": 10,
+      "fps": 10,
+      "loop": false
+    }
+  },
+  "quality": "experimental image-space deformation; not skeletal or final art",
+  "skins": [
+    "ivory",
+    "obsidian",
+    "crimson",
+    "cobalt",
+    "phantom",
+    "emerald"
+  ]
+}

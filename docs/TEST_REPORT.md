@@ -1,56 +1,45 @@
-# WISE² BLOCK WARZ — Verification & Test Report (`1.0.0-rc.1`)
+# WISE² BLOCK WARZ — Visual Master & Engineering Verification Report (`visual-upgrade-obsidian-forged`)
 
-**Date:** 2026-11-26  
-**Environment:** Windows 11, Node.js `v24.18.1`, npm `11.16.0`, Python `3.13.14`, Google Chrome (`chrome.exe`) + `playwright-core@1.51.1`
+**Date:** 2026-11-27  
+**Branch:** `visual-upgrade-obsidian-forged` (branched cleanly from verified RC1 baseline commit `06ee7ff`)  
+**Environment:** Windows 11, Node.js `v24.18.1`, npm `11.16.0`, Python `3.13.14`, Google Chrome + `playwright-core@1.51.1`
 
-## 1. Source Package Integrity (`00_MANIFEST.json`)
-All 6 numbered V0.11 ZIP packages downloaded from Google Drive folder `1iWiakHVxTuBZCvBW_xdTSBCaSGgim9mZ` passed exact byte size, ZIP entry count, and SHA-256 verification before extraction:
-- `01_Source_Docs_Tests.zip` — `51,956 B`, `40` entries — **PASS**
-- `02_3D_Audio_UI_References.zip` — `3,007,539 B`, `49` entries — **PASS**
-- `03_IMP_Originals_Manifest.zip` — `5,836,783 B`, `4` entries — **PASS**
-- `04_IMP_Ivory_Crimson.zip` — `11,543,734 B`, `72` entries — **PASS**
-- `05_IMP_Cobalt_Phantom.zip` — `11,516,739 B`, `72` entries — **PASS**
-- `06_IMP_Emerald_Obsidian.zip` — `11,242,976 B`, `72` entries — **PASS**
+## 1. Handoff 05 Integration & Missing Visual Master Production
+- Integrated `WISE2_BLOCK_WARZ_handoff_05.zip` (103 entries) + `ANTIGRAVITY.md` contract without altering gameplay rules, scoring, 10×20 board dimensions, or Arsenal balance:
+  - **All 17 Custom Perk Badges** (`assets/perks/*.svg` & `*.png`) wired into `online/arsenal.mjs` (`PERK_META`) with accessible tooltips and contrast at 24/32/48px.
+  - **All 5 Seamless PBR Textures** (`tex_carbon_{albedo,normal,roughness}.png`, `tex_titanium_brushed_albedo.png`, `tex_titanium_normal.png`) wired directly into Babylon.js `PBRMaterial` on the playfield backplate and forged titanium board rim.
+  - **Single Authoritative `ImpPresentation` Controller** (`online/imp-presentation.mjs` + `online/imp-motion.mjs`) driving both the 2D HUD mascot and the 3D Articulated IMP Rig — zero double animation clocks, frame-rate-independent across 30/60/120 FPS, monotonic sequence/event guards, reset on reconnect, clean disposal on teardown.
+  - **Experimental Handoff 05 92-Frame Motion/Rig Atlases** (`assets/visual_v05/`) preserved and gated behind Settings / `?rig=1` per `ANTIGRAVITY.md` Rule 3.
+- **Refined All 6 Original IMP Colorways** (`assets/imp/{ivory,obsidian,crimson,cobalt,phantom,emerald}/{standing,seated,airborne}/00..11.png`): smoothly re-shaded 180 non-ivory frames directly from the authoritative original `ivory` masters using continuous soft HSV/luminance material masks — eliminating all jagged tan halo artifacts and pastel washout while preserving 100% of the exact original IMP silhouette, gold rings, electric cyan eyes, and `W²` chest emblem.
+- **Built Genuine 16-Joint Articulated 3D IMP Skeletal Rig** (`online/imp-rig.mjs`): `root -> pelvis -> spine -> head (+ horns/ears/emissive cyan eyes)`, `shoulder/elbow/wrist (L/R)`, `hip/knee/ankle (L/R)`, and 3-joint articulated tail, non-mirrored `W²` DynamicTexture chest plate, all 6 PBR colorway materials, 13 states (`idle`, `walk`, `run`, `takeoff`, `airborne`, `land`, `sitDown`, `seated`, `standUp`, `perk`, `damage`, `victory`, `defeat`), positioned on a left obsidian pedestal cleanly outside the 10×20 grid.
+- **Produced All Missing Visual Masters (`ANTIGRAVITY.md` #4):**
+  - `assets/ui/wordmark_forged.png` (`1600×420` RGBA metallic forged wordmark, zero crowns)
+  - `assets/ui/hero_lobby_bg.jpg` (`1920×1080` carbon-fiber & titanium command bay)
+  - All 6 exact named arenas in Desktop (`1920×1080`) + Mobile Portrait (`1080×1920`) with dark center-35% readability zone: `bg_forge`, `bg_neon`, `bg_horizon`, `bg_distorted` (crimson-left / cobalt-right), `bg_temple`, `bg_championship`.
 
-## 2. Automated Unit, Arsenal, Lifecycle, Auth, Ranked & Security Suite (`npm test`)
-All **8** automated suites passed (`exit code 0`):
-1. `prototype/test.mjs` — Determinism, line clear, hold, boundary (**PASS**)
-2. `online/arsenal.test.mjs` — Reward, selection, authorization, reversal, cooldown, shield, classic (**PASS**)
-3. `online/full-arsenal.test.mjs` — **All 17 IMP Arsenal perks** (`freeze`, `flip`, `blackout`, `scramble`, `overload`, `storm`, `lockdown`, `phantom`, `fortress`, `detonator`, `reflect`, `second`, `clean`, `horizon`, `emp`, `resurrect`, `chaos`), friendly-fire rejection, countermeasures, Mayhem 2x energy, perfect clear, consecutive streak reset, monotonic event IDs (**PASS**)
-4. `online/lifecycle.test.mjs` — Health check, 6 concurrent sessions, room capacity, host authorization, match start, session recovery, invalid token (`403`), premature rematch (`409`) (**PASS**)
-5. `online/privacy.test.mjs` — Hidden `seed`/`bag`, owner-only `next`, blackout hiding `next` (**PASS**)
-6. `online/profile-store.test.mjs` — Atomic persistence & duplicate match XP prevention (**PASS**)
-7. `online/progression.test.mjs` — XP awards, caps, level progression (**PASS**)
-8. `online/security-auth-ranked.test.mjs` — Security headers (`nosniff`, `DENY`), path traversal (`404`), `/data` & `server.mjs` isolation (`404`), oversized body (`413`), scrypt+HMAC account registration/login/verification, Cosmetic Vault lock enforcement (zero pay-to-win), Classic Ranked 1v1 queue + durable UUID `matchId` + ELO update + sanitized leaderboard, 2v2 bot team balancing, stage hot-swap, rejoin (**PASS**)
+## 2. Automated Test Suite Results
+- **`npm test`:** **10/10 suites PASSED** (`exit code 0`):
+  1. `prototype/test.mjs` — determinism, line clear, hold, boundary
+  2. `online/arsenal.test.mjs` — reward, selection, authorization, reversal, cooldown, shield, classic
+  3. `online/full-arsenal.test.mjs` — all 17 perks, countermeasures, targeting, Mayhem 2x, streak reset, monotonic events
+  4. `online/imp-presentation.test.mjs` — 30/60/120Hz determinism, stale packet guard, one-shot, teleport, disposal
+  5. `online/imp-rig.test.mjs` — ImpMotion clock, handoff_05 92-frame rig manifest, 3D IMP rig 6 skins & 13 state transitions
+  6. `online/lifecycle.test.mjs` — health, 6 sessions, capacity, host auth, start, recovery, invalid token, premature rematch
+  7. `online/privacy.test.mjs` — seed/bag hidden, owner-only next, blackout
+  8. `online/profile-store.test.mjs` — atomic persistence & duplicate XP prevention
+  9. `online/progression.test.mjs` — XP awards, caps, levels
+  10. `online/security-auth-ranked.test.mjs` — security headers, traversal, 413, scrypt/HMAC auth, vault lock, Classic Ranked ELO, leaderboard, 2v2 bot balance, stage swap, rejoin
+- **`python tools/asset-audit.py`:** **354 assets; 34 GLBs validated** (`docs/ASSET_MANIFEST.json`).
+- **`npm run test:browser`:** **18/18 independent Google Chrome E2E checks PASSED** with **0 console/page errors** (`docs/BROWSER_E2E_REPORT.json`).
 
-## 3. Independent Chrome Browser E2E Suite (`npm run test:browser`)
-All **17/17** checks passed with **0 console/page errors** (full JSON log in `docs/BROWSER_E2E_REPORT.json`):
-- Lobby renders all 6 approved IMP colorways (`ivory`, `obsidian`, `crimson`, `cobalt`, `phantom`, `emerald`) (**PASS**)
-- IMP colorway selection updates live animated preview (**PASS**)
-- Secure account registration & authenticated HUD badge (**PASS**)
-- Cosmetic Reward Vault modal loads all 15 cosmetic-only items (**PASS**)
-- 3D room creation, independent second browser context join, synchronized match start (**PASS**)
-- Babylon.js v7.54.3 WebGL2 loads `board_frame.glb`, `stage_forge.glb`, flanking `energy_pylon_*.glb`, `carbon_weave.png`, and all 7 chamfered `obsidian_*.glb` blocks (`{"frame":true,"stage":true,"pylons":true,"blocks":7}`) (**PASS**)
-- All 6 Phase 2 3D arena stages hot-swapped and verified (`forge`, `neon`, `horizon`, `distorted`, `temple`, `championship`) (**PASS**)
-- Web Audio API initialized and decoded all 6 supplied WAV buffers (`select`, `clear`, `shield`, `elimination`, `attack`, `victory`) (**PASS**)
-- Browser page reload reconnects seamlessly to active match via session recovery (**PASS**)
-- Opponent departure concludes match, awards XP, and updates profile (**PASS**)
-- Host rematch resets room cleanly back to lobby (**PASS**)
-- Leave room + switch to 2D Canvas cleanly disposes WebGL engine/scene/containers (`mode: "2d"`) (**PASS**)
-- Mobile portrait viewport (`390×844`, `hasTouch: true`) Solo Practice vs Bot + all 6 touch control buttons (`◀`, `▶`, `↻ Rotate`, `▼ Down`, `⤓ Drop`, `Hold`) + collapsible Opponents strip (**PASS**)
-- Zero uncaught browser console or page errors (**PASS**)
+## 3. Visual Evidence (`docs/screenshots/`)
+- `docs/screenshots/01_lobby_obsidian_forged.png` — Forged wordmark, Hero Command Bay lobby, all 6 refined original IMP colorways
+- `docs/screenshots/02_3d_stage_forge.png` — Live Forge Reactor 3D arena with glowing cyan turbines, PBR carbon/titanium board, chamfered obsidian GLB blocks, and 16-joint articulated 3D IMP rig
+- `docs/screenshots/06_3d_stage_distorted.png` — Live Distorted Dimension 3D arena (red-left / blue-right split monoliths + 3D IMP rig)
+- `docs/screenshots/03_3d_stage_championship.png` — Live Championship Arena 3D black-marble & gold colosseum + 3D IMP rig
+- `docs/screenshots/04_mobile_portrait_controls.png` — Mobile portrait `390×844` layout + 6-button touch deck + collapsible opponents
+- `docs/screenshots/05_reward_vault.png` — Cosmetic Reward Vault (100% cosmetic, zero pay-to-win)
 
-## 4. Visual Evidence (`docs/screenshots/`)
-- `docs/screenshots/01_lobby_obsidian_forged.png` — OBSIDIAN // FORGED lobby, 6 IMP colorways, account badge, deployment controls
-- `docs/screenshots/02_3d_stage_forge.png` — Live Babylon 3D Forge Reactor stage with glowing chamfered obsidian blocks, ghost indicator, titanium frame, cyan pylons, Obsidian IMP & Crimson rival
-- `docs/screenshots/03_3d_stage_championship.png` — Live Babylon 3D Championship Arena stage with golden pillars & glowing blocks
-- `docs/screenshots/04_mobile_portrait_controls.png` — Mobile portrait `390×844` layout with collapsible opponents strip and 6-button touch deck
-- `docs/screenshots/05_reward_vault.png` — Cosmetic Reward Vault modal (100% cosmetic, earned via gameplay)
-
-## 5. Measured Performance & Unresolved Real-Hardware Items (Honest Status)
-- **Bundle Size:** Tree-shaken `vendor/babylon.mjs` = **2.63 MB** uncompressed (~700 KB gzipped), down from 6.06 MB unoptimized.
-- **Asset Audit:** `python tools/asset-audit.py` validated **269 assets** including **34 binary glTF 2.0 GLBs**.
-- **Measured Browser FPS (Headless Software SwiftShader WebGL):**
-  - Desktop 3D Cinematic (software CPU rasterizer `--use-angle=swiftshader`): `12–17 FPS` (`57–84 ms/frame`). Real hardware GPU desktop testing (target 60 FPS) and physical Android/iOS 6-device testing (target 30 FPS mobile) were **not** executed in this headless container and remain to be verified on physical devices.
-- **Docker Build:** `Dockerfile`, `docker-compose.yml`, `deploy/Caddyfile`, `deploy/nginx.conf`, and backup scripts are authored and ready, but local Docker Desktop engine (`dockerDesktopLinuxEngine`) was not running during this session, so `docker compose up --build` was **not** executed locally.
-- **Audio Soundtrack & 3D IMP Rig:** Original final music tracks and a rigged 3D IMP mesh were not supplied in V0.11; gameplay uses all 6 supplied WAV SFX + a toggleable Web Audio synth pulse bed, and animates the authoritative original IMP sprite frames cleanly outside the board.
+## 4. Honest Remaining Real-Hardware Notes
+- Automated headless Chrome ran on software WebGL (`SwiftShader`, 10–14 FPS in 3D Cinematic; 60 FPS cap in 2D Canvas). Real hardware GPU (60 FPS desktop) and 6 physical mobile devices (30 FPS mobile) benchmarks require physical target devices.
+- Local Docker Desktop engine was not running; `Dockerfile`, `docker-compose.yml`, `deploy/Caddyfile`, and `deploy/nginx.conf` are ready for container build on a running Docker host.

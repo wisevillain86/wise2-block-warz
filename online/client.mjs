@@ -2,6 +2,7 @@ import { createRenderer, STAGES } from './renderer.mjs';
 import { createAudioEngine } from './audio.mjs';
 import { COSMETIC_VAULT, rankTier } from './progression.mjs';
 import { PERK_META } from './arsenal.mjs';
+import { ImpPresentation } from './imp-presentation.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
@@ -39,6 +40,10 @@ let settings = {
   disableFlashes: localStorage.getItem('bw-disable-flashes') === '1',
   colorblind: localStorage.getItem('bw-colorblind') === '1',
   touchGestures: localStorage.getItem('bw-touch-gestures') !== '0',
+  show3DImp: localStorage.getItem('bw-3d-imp') !== '0',
+  experimentalAtlas:
+    new URLSearchParams(location.search).has('rig') ||
+    localStorage.getItem('bw-exp-atlas') === '1',
   keys: { ...DEFAULT_KEYS },
 };
 try {
@@ -70,6 +75,23 @@ let activeRenderer = null;
 let activeRendererCanvas = null;
 let rendererAttempted = false;
 let lastSyncedStage = null;
+
+// Single authoritative ImpPresentation controller for the 2D HUD mascot (no double animation clocks!)
+const HUD_CLIPS = Object.freeze({
+  idle: { start: 0, count: 12, fps: 8, loop: true },
+  seated: { start: 0, count: 12, fps: 6, loop: true },
+  airborne: { start: 0, count: 12, fps: 12, loop: true },
+  perk: { start: 0, count: 12, fps: 14, loop: false, next: 'idle' },
+  damage: { start: 0, count: 12, fps: 14, loop: false, next: 'idle' },
+  victory: { start: 0, count: 12, fps: 12, loop: false, next: 'idle' },
+  defeat: { start: 0, count: 12, fps: 8, loop: false },
+});
+const hudMascot = new ImpPresentation({
+  clips: HUD_CLIPS,
+  apply: ({ frame }) => {
+    impAnimFrame = frame % 12;
+  },
+});
 let rebindingAction = null;
 let opponentsCollapsed = window.innerWidth < 720;
 let recordedMatches = new Set();
@@ -95,8 +117,27 @@ function applyBodyPrefs() {
     activeRenderer.setOptions({
       reducedMotion: settings.reducedMotion,
       disableFlashes: settings.disableFlashes,
+      show3DImp: settings.show3DImp,
       quality: settings.quality === '3d-low' ? '3d-low' : '3d',
     });
+  }
+}
+
+function applyArenaBackdrop(stageKey) {
+  const isMob = window.innerWidth <= 720;
+  if (!stageKey || !STAGES[stageKey]) {
+    document.body.style.backgroundImage =
+      "linear-gradient(180deg, rgba(6, 9, 14, 0.72), rgba(7, 10, 15, 0.86)), url('/assets/ui/hero_lobby_bg.jpg')";
+    const wrap = $('mainCanvasWrap');
+    if (wrap) wrap.style.backgroundImage = '';
+    return;
+  }
+  const meta = STAGES[stageKey];
+  const url = isMob ? meta.bgMobile : meta.bgDesktop;
+  document.body.style.backgroundImage = `linear-gradient(180deg, rgba(6, 9, 14, 0.62), rgba(7, 10, 15, 0.78)), url('${url}')`;
+  const wrap = $('mainCanvasWrap');
+  if (wrap) {
+    wrap.style.backgroundImage = `radial-gradient(circle at 50% 45%, rgba(6, 10, 17, 0.25), rgba(6, 10, 17, 0.55)), url('${url}')`;
   }
 }
 
@@ -106,6 +147,8 @@ function saveSettings() {
   localStorage.setItem('bw-disable-flashes', settings.disableFlashes ? '1' : '0');
   localStorage.setItem('bw-colorblind', settings.colorblind ? '1' : '0');
   localStorage.setItem('bw-touch-gestures', settings.touchGestures ? '1' : '0');
+  localStorage.setItem('bw-3d-imp', settings.show3DImp ? '1' : '0');
+  localStorage.setItem('bw-exp-atlas', settings.experimentalAtlas ? '1' : '0');
   localStorage.setItem('bw-keys', JSON.stringify(settings.keys));
   applyBodyPrefs();
 }
@@ -491,18 +534,29 @@ function processServerEvents(d) {
     audio.handleGameEvent(ev, session?.id);
 
     if (ev.type === 'line_clear' && ev.fromId === session?.id) {
-      if (activeRenderer) activeRenderer.triggerLineClear(ev.lines, ev.rows || []);
+      if (activeRenderer) {
+        activeRenderer.triggerLineClear(ev.lines, ev.rows || []);
+        activeRenderer.setImpState(ev.lines >= 2 ? 'perk' : 'takeoff', ev.id);
+      }
+      hudMascot.setState(ev.lines >= 2 ? 'perk' : 'airborne', ev.id);
       impReactionUntil = Date.now() + 900;
       if (ev.lines >= 2) appendFeed(`${nameOf(ev.fromId)} cleared ${ev.lines} lines (Combo x${ev.combo || 1})`);
     } else if (ev.type === 'attack_sent') {
       spawnAttackArc(ev.fromId, ev.toId, '#ff4655', `+${ev.rows} ROWS`);
       appendFeed(`${nameOf(ev.fromId)} sent ${ev.rows} garbage rows -> ${nameOf(ev.toId)}`);
-      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('attack');
+      if (ev.toId === session?.id && activeRenderer) {
+        activeRenderer.triggerImpact('attack');
+        activeRenderer.setImpState('damage', ev.id);
+      }
+      if (ev.toId === session?.id) hudMascot.setState('damage', ev.id);
       if (ev.fromId === session?.id || ev.toId === session?.id) impReactionUntil = Date.now() + 950;
     } else if (ev.type === 'attack_shielded' || ev.type === 'perk_shielded') {
       spawnAttackArc(ev.fromId, ev.toId, '#00d9ff', 'SHIELD BLOCKED');
       appendFeed(`${nameOf(ev.toId)} BLOCKED ${ev.perk || 'attack'} with Fortress Shield!`);
-      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('shield');
+      if (ev.toId === session?.id && activeRenderer) {
+        activeRenderer.triggerImpact('shield');
+        activeRenderer.setImpState('perk', ev.id);
+      }
     } else if (ev.type === 'attack_reflected' || ev.type === 'perk_reflected') {
       spawnAttackArc(ev.fromId, ev.toId, '#a067ff', 'REFLECTED!');
       appendFeed(`${nameOf(ev.fromId)} REFLECTED ${ev.perk || 'attack'} back at ${nameOf(ev.toId)}!`);
@@ -511,12 +565,21 @@ function processServerEvents(d) {
       const meta = PERK_META[ev.perk];
       spawnAttackArc(ev.fromId, ev.toId, '#eab846', (meta?.name || ev.perk).toUpperCase());
       appendFeed(`${nameOf(ev.fromId)} hit ${nameOf(ev.toId)} with ${meta?.name || ev.perk}`);
-      if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('attack');
+      if (ev.toId === session?.id && activeRenderer) {
+        activeRenderer.triggerImpact('attack');
+        activeRenderer.setImpState('damage', ev.id);
+      }
+      if (ev.fromId === session?.id && activeRenderer) activeRenderer.setImpState('perk', ev.id);
+      if (ev.toId === session?.id) hudMascot.setState('damage', ev.id);
       if (ev.fromId === session?.id || ev.toId === session?.id) impReactionUntil = Date.now() + 1100;
     } else if (ev.type === 'perk_self') {
       const meta = PERK_META[ev.perk];
       appendFeed(`${nameOf(ev.fromId)} activated ${meta?.name || ev.perk}`);
-      if (ev.fromId === session?.id) impReactionUntil = Date.now() + 850;
+      if (ev.fromId === session?.id) {
+        if (activeRenderer) activeRenderer.setImpState('perk', ev.id);
+        hudMascot.setState('perk', ev.id);
+        impReactionUntil = Date.now() + 850;
+      }
     } else if (ev.type === 'perk_revive') {
       spawnAttackArc(ev.fromId, ev.toId, '#27d88a', 'RESURRECTED');
       appendFeed(`${nameOf(ev.fromId)} RESURRECTED ${nameOf(ev.toId)}!`);
@@ -524,12 +587,17 @@ function processServerEvents(d) {
       appendFeed(`${nameOf(ev.toId)} triggered SECOND CHANCE rescue!`);
     } else if (ev.type === 'eliminated') {
       appendFeed(`${nameOf(ev.toId)} was ELIMINATED.`);
+      if (ev.toId === session?.id && activeRenderer) activeRenderer.setImpState('defeat', ev.id);
     } else if (ev.type === 'player_disconnected') {
       appendFeed(`${ev.name} disconnected (30s reconnect grace active).`);
     } else if (ev.type === 'player_rejoined') {
       appendFeed(`${ev.name} reconnected to the arena.`);
     } else if (ev.type === 'match_end') {
       appendFeed(`MATCH COMPLETE — WINNER: ${ev.winner}`);
+      const myRes = d.results?.find((x) => x.id === session?.id);
+      const endState = myRes?.won ? 'victory' : 'defeat';
+      if (activeRenderer) activeRenderer.setImpState(endState, ev.id);
+      hudMascot.setState(endState, ev.id);
     }
   }
 }
@@ -577,8 +645,11 @@ function renderArsenal(d, me) {
       b.className = `perk-btn ${op === 'choose' ? 'earn' : ''} ${m.tier === 'legendary' ? 'legendary' : ''}`;
       b.dataset.perkOp = op;
       b.dataset.perkKey = k;
+      b.title = `${m.name}: ${m.desc}`;
+      b.setAttribute('aria-label', `${op === 'choose' ? 'Earn' : 'Use'} ${m.name} — ${m.desc}`);
       const ic = document.createElement('img');
       ic.src = m.icon;
+      ic.onerror = () => { ic.src = '/assets/ui/attack.svg'; };
       ic.alt = m.name;
       const txt = document.createElement('span');
       txt.innerHTML = `${op === 'choose' ? 'EARN' : 'FIRE'}: ${escapeHtml(m.name)}<small>${escapeHtml(m.desc)}</small>`;
@@ -699,14 +770,17 @@ function render(d) {
       rendererAttempted = true;
       const glCanvas = document.createElement('canvas');
       glCanvas.id = 'mainBoardCanvas';
-      glCanvas.width = 480;
-      glCanvas.height = 820;
+      glCanvas.width = 560;
+      glCanvas.height = 740;
       wrap.replaceChildren(glCanvas);
+      applyArenaBackdrop(d.stage);
       createRenderer(glCanvas, {
         stage: d.stage,
+        skin: me.skin,
         quality: settings.quality,
         reducedMotion: settings.reducedMotion,
         disableFlashes: settings.disableFlashes,
+        show3DImp: settings.show3DImp,
         rimTheme: me.loadout?.rim || 'titanium-standard',
         trailTheme: me.loadout?.trail || 'cyan-spark',
         onFallback: (msg) => {
@@ -724,6 +798,7 @@ function render(d) {
           if (latestRoom) {
             const cur = latestRoom.players.find((p) => p.id === session?.id);
             if (cur?.board) {
+              activeRenderer.setImpSkin(cur.skin);
               activeRenderer.draw(cur.board, cur.effects, {
                 shield: cur.shield,
                 reflect: cur.reflect,
@@ -744,10 +819,13 @@ function render(d) {
       if (d.stage !== lastSyncedStage) {
         lastSyncedStage = d.stage;
         activeRenderer.setStage(d.stage);
+        applyArenaBackdrop(d.stage);
       }
+      activeRenderer.setImpSkin(me.skin);
       activeRenderer.setOptions({
         rimTheme: me.loadout?.rim || 'titanium-standard',
         trailTheme: me.loadout?.trail || 'cyan-spark',
+        show3DImp: settings.show3DImp,
       });
       activeRenderer.draw(me.board, me.effects, {
         shield: me.shield,
@@ -757,6 +835,7 @@ function render(d) {
       });
     }
   } else {
+    applyArenaBackdrop(d.stage);
     if (activeRenderer) {
       disposeRenderer();
       rendererAttempted = false;
@@ -927,6 +1006,8 @@ function renderSettingsModal() {
   $('optNoFlash').checked = settings.disableFlashes;
   $('optColorblind').checked = settings.colorblind;
   $('optTouch').checked = settings.touchGestures;
+  $('opt3DImp').checked = settings.show3DImp;
+  $('optExpAtlas').checked = settings.experimentalAtlas;
 
   const kb = $('keybindsList');
   kb.replaceChildren();
@@ -1021,10 +1102,12 @@ function wireEvents() {
     if (sse) { sse.close(); sse = null; }
     disposeRenderer();
     rendererAttempted = false;
+    lastSyncedStage = null;
     session = null;
     latestRoom = null;
     sessionStorage.removeItem('bw-session');
     audio.setMatchAmbience(false);
+    applyArenaBackdrop(null);
     $('roomSection').hidden = true;
     $('controls').hidden = true;
     $('lobby').hidden = false;
@@ -1064,6 +1147,8 @@ function wireEvents() {
   $('optNoFlash').onchange = (e) => { settings.disableFlashes = e.target.checked; saveSettings(); };
   $('optColorblind').onchange = (e) => { settings.colorblind = e.target.checked; saveSettings(); if (latestRoom) render(latestRoom); };
   $('optTouch').onchange = (e) => { settings.touchGestures = e.target.checked; saveSettings(); };
+  $('opt3DImp').onchange = (e) => { settings.show3DImp = e.target.checked; saveSettings(); };
+  $('optExpAtlas').onchange = (e) => { settings.experimentalAtlas = e.target.checked; saveSettings(); };
 
   // Account Auth forms
   async function submitAuth(endpoint) {
@@ -1193,14 +1278,24 @@ function wireEvents() {
   });
 }
 
-// Smooth IMP animation loop (cycles approved frames 00..11 cleanly) + FPS badge updater
-setInterval(() => {
+// Single frame-rate-independent HUD animation loop driven by ImpPresentation (zero double clocks)
+let lastRafTs = performance.now();
+function hudAnimLoop(now) {
+  const dt = Math.min(100, now - lastRafTs);
+  lastRafTs = now;
   if (!settings.reducedMotion) {
-    impAnimFrame = (impAnimFrame + 1) % 12;
+    hudMascot.update(dt);
     if (!$('lobby').hidden) {
-      $('impShowcaseImg').src = sprite(skin, 'standing', impAnimFrame);
+      const nextSrc = sprite(skin, 'standing', impAnimFrame);
+      if (!$('impShowcaseImg').src.endsWith(nextSrc)) $('impShowcaseImg').src = nextSrc;
     }
   }
+  requestAnimationFrame(hudAnimLoop);
+}
+requestAnimationFrame(hudAnimLoop);
+
+// Telemetry FPS badge updater
+setInterval(() => {
   const badge = $('fpsBadge');
   if (badge) {
     if (activeRenderer) {
@@ -1210,7 +1305,7 @@ setInterval(() => {
       badge.textContent = `2D CANVAS · ${measured2dFps} FPS`;
     }
   }
-}, 240);
+}, 400);
 
 // Resilient fallback poll (supplements SSE so state stays synced even behind strict proxies)
 setInterval(async () => {
@@ -1231,7 +1326,14 @@ window.__BW_DEBUG__ = {
   getState: () => latestRoom,
   getRendererStats: () => (activeRenderer ? activeRenderer.getStats() : { mode: '2d', fps: measured2dFps }),
   getAudioStatus: () => audio.getStatus(),
-  setStage: (s) => (activeRenderer ? activeRenderer.setStage(s) : Promise.resolve()),
+  setStage: (s) => {
+    applyArenaBackdrop(s);
+    return activeRenderer ? activeRenderer.setStage(s) : Promise.resolve();
+  },
+  setImpState: (st, id) => {
+    hudMascot.setState(st, id);
+    return activeRenderer ? activeRenderer.setImpState(st, id) : false;
+  },
   disposeRenderer: () => disposeRenderer(),
 };
 

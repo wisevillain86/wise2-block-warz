@@ -1,56 +1,76 @@
-// WISE² BLOCK WARZ — OBSIDIAN // FORGED Babylon.js 3D Renderer
+// WISE² BLOCK WARZ — OBSIDIAN // FORGED Babylon.js 3D Renderer (Visual Master Edition)
 // Integrates all 6 Phase 2 arena stages, energy pylons, chamfered obsidian block GLBs,
-// board frame, carbon weave texture, cinematic PBR lighting, glow, particles, and clean GPU disposal.
-// Canvas 2D remains an instant lightweight fallback for low-power devices or WebGL unavailability.
+// board frame, seamless PBR carbon/titanium texture maps, genuine articulated 3D IMP skeletal rig,
+// transparent arena backdrop compositing, GlowLayer, particles, and clean GPU disposal.
+
+import { createImpRig } from './imp-rig.mjs';
 
 export const STAGES = {
   forge: {
     name: 'Forge Reactor',
     file: 'stage_forge.glb',
     pylon: 'energy_pylon_cyan.glb',
+    bgDesktop: '/assets/arenas/bg_forge_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_forge_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/volcanic_forge_desktop.jpg',
     accent: '#00d9ff',
     secondary: '#1d4c66',
-    clear: [0.024, 0.036, 0.058, 1],
+    clear: [0.024, 0.036, 0.058, 0],
   },
   neon: {
     name: 'Neon District',
     file: 'stage_neon.glb',
     pylon: 'energy_pylon_violet.glb',
+    bgDesktop: '/assets/arenas/bg_neon_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_neon_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/amethyst_cavern_desktop.jpg',
     accent: '#a067ff',
     secondary: '#00d9ff',
-    clear: [0.032, 0.022, 0.062, 1],
+    clear: [0.032, 0.022, 0.062, 0],
   },
   horizon: {
     name: 'Event Horizon',
     file: 'stage_horizon.glb',
     pylon: 'energy_pylon_blue.glb',
+    bgDesktop: '/assets/arenas/bg_horizon_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_horizon_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/storm_citadel_desktop.jpg',
     accent: '#345fff',
     secondary: '#00d9ff',
-    clear: [0.018, 0.028, 0.068, 1],
+    clear: [0.018, 0.028, 0.068, 0],
   },
   distorted: {
     name: 'Distorted Dimension',
     file: 'stage_distorted.glb',
     pylon: 'energy_pylon_red.glb',
+    bgDesktop: '/assets/arenas/bg_distorted_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_distorted_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/lava_gate_desktop.jpg',
     accent: '#d51e36',
     secondary: '#345fff',
-    clear: [0.052, 0.02, 0.04, 1],
+    clear: [0.052, 0.02, 0.04, 0],
   },
   temple: {
     name: 'Silent Temple',
     file: 'stage_temple.glb',
     pylon: 'energy_pylon_green.glb',
+    bgDesktop: '/assets/arenas/bg_temple_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_temple_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/emerald_ruins_desktop.jpg',
     accent: '#27d88a',
     secondary: '#8ad8c4',
-    clear: [0.018, 0.046, 0.042, 1],
+    clear: [0.018, 0.046, 0.042, 0],
   },
   championship: {
     name: 'Championship Arena',
     file: 'stage_championship.glb',
     pylon: 'energy_pylon_gold.glb',
+    bgDesktop: '/assets/arenas/bg_championship_desktop.jpg',
+    bgMobile: '/assets/arenas/bg_championship_mobile.jpg',
+    fallbackBg: '/assets/arena_candidates/frozen_fortress_desktop.jpg',
     accent: '#eab846',
     secondary: '#00d9ff',
-    clear: [0.042, 0.034, 0.02, 1],
+    clear: [0.042, 0.034, 0.02, 0],
   },
 };
 
@@ -100,10 +120,14 @@ export async function createRenderer(canvas, options = {}) {
   let disableFlashes = Boolean(options.disableFlashes);
   let rimTheme = options.rimTheme || 'titanium-standard';
   let trailTheme = options.trailTheme || 'cyan-spark';
+  let impSkin = options.skin || 'obsidian';
+  let show3DImp = options.show3DImp !== false;
 
   const engine = new B.Engine(canvas, quality !== '3d-low', {
     preserveDrawingBuffer: true,
     stencil: true,
+    alpha: true,
+    premultipliedAlpha: false,
     powerPreference: quality === '3d-low' ? 'low-power' : 'high-performance',
     failIfMajorPerformanceCaveat: false,
   });
@@ -124,40 +148,41 @@ export async function createRenderer(canvas, options = {}) {
 
   const scene = new B.Scene(engine);
   const stageMeta = STAGES[stageKey];
-  scene.clearColor = new B.Color4(...stageMeta.clear);
+  // Transparent WebGL clearColor lets the cinematic full-bleed arena backdrop composite cleanly behind the 3D stage
+  scene.clearColor = new B.Color4(0, 0, 0, 0);
 
-  // Camera placed at -Z looking toward +Z so +X is right, +Y is up, and glTF +Z faces the player.
-  const baseCamPos = new B.Vector3(5, 10.4, -28.5);
-  const camTarget = new B.Vector3(5, 9.8, 0);
+  // Camera placed at -Z looking toward +Z so +X is right, +Y is up, framing board + left 3D IMP pedestal + flanking pylons
+  const baseCamPos = new B.Vector3(3.9, 10.3, -30.8);
+  const camTarget = new B.Vector3(4.2, 9.8, 0);
   const camera = new B.FreeCamera('bwCamera', baseCamPos.clone(), scene);
   camera.setTarget(camTarget);
-  camera.fov = 0.82;
+  camera.fov = 0.8;
   camera.minZ = 0.5;
   camera.maxZ = 150;
 
   // Cinematic OBSIDIAN // FORGED lighting rig
   const hemi = new B.HemisphericLight('hemiFill', new B.Vector3(0, 1, -0.5), scene);
-  hemi.intensity = 0.65;
-  hemi.diffuse = B.Color3.FromHexString('#cde8ff');
+  hemi.intensity = 0.72;
+  hemi.diffuse = B.Color3.FromHexString('#d6eeff');
   hemi.groundColor = B.Color3.FromHexString('#121926');
 
   const keyLight = new B.DirectionalLight('keyDir', new B.Vector3(-0.35, -0.75, 0.85), scene);
-  keyLight.intensity = 1.65;
-  keyLight.diffuse = B.Color3.FromHexString('#eef6ff');
+  keyLight.intensity = 1.75;
+  keyLight.diffuse = B.Color3.FromHexString('#f0f7ff');
 
-  const accentLight = new B.PointLight('accentPoint', new B.Vector3(5, 11, -9), scene);
+  const accentLight = new B.PointLight('accentPoint', new B.Vector3(5, 11, -10), scene);
   accentLight.diffuse = B.Color3.FromHexString(stageMeta.accent);
-  accentLight.intensity = 2.6;
-  accentLight.range = 42;
+  accentLight.intensity = 2.8;
+  accentLight.range = 44;
 
-  const rimLightL = new B.PointLight('rimL', new B.Vector3(-3.5, 10, 2), scene);
+  const rimLightL = new B.PointLight('rimL', new B.Vector3(-4.5, 9, -2), scene);
   rimLightL.diffuse = B.Color3.FromHexString(stageMeta.accent);
-  rimLightL.intensity = 2.2;
+  rimLightL.intensity = 2.6;
   rimLightL.range = 28;
 
   const rimLightR = new B.PointLight('rimR', new B.Vector3(13.5, 10, 2), scene);
   rimLightR.diffuse = B.Color3.FromHexString(stageMeta.secondary);
-  rimLightR.intensity = 2.2;
+  rimLightR.intensity = 2.4;
   rimLightR.range = 28;
 
   let glowLayer = null;
@@ -169,22 +194,41 @@ export async function createRenderer(canvas, options = {}) {
     glowLayer.intensity = 0.55;
   }
 
-  // Carbon weave playfield backing + holographic grid lines
-  const carbonTex = new B.Texture('/assets/phase2/carbon_weave.png', scene);
-  carbonTex.uScale = 5;
-  carbonTex.vScale = 10;
+  // Seamless PBR Carbon Weave textures (from handoff_05) applied to playfield backplate
+  const carbonAlbedo = new B.Texture('/assets/textures/tex_carbon_albedo.png', scene);
+  const carbonNormal = new B.Texture('/assets/textures/tex_carbon_normal.png', scene);
+  const carbonRough = new B.Texture('/assets/textures/tex_carbon_roughness.png', scene);
+  for (const t of [carbonAlbedo, carbonNormal, carbonRough]) {
+    t.uScale = 5;
+    t.vScale = 10;
+  }
 
   const backMat = new B.PBRMaterial('backCarbonMat', scene);
-  backMat.albedoTexture = carbonTex;
-  backMat.albedoColor = B.Color3.FromHexString('#1a2230');
+  backMat.albedoTexture = carbonAlbedo;
+  backMat.bumpTexture = carbonNormal;
+  backMat.bumpTexture.level = 0.55;
+  backMat.metallicTexture = carbonRough;
+  backMat.useRoughnessFromMetallicTextureAlpha = false;
+  backMat.useRoughnessFromMetallicTextureGreen = true;
+  backMat.albedoColor = B.Color3.FromHexString('#1e2836');
   backMat.metallic = 0.72;
-  backMat.roughness = 0.42;
+  backMat.roughness = 0.55;
+  backMat.alpha = 0.92;
 
   const backplate = B.MeshBuilder.CreatePlane('boardBackplate', { width: 10.2, height: 20.2 }, scene);
   backplate.position.set(5, 10, 0.56);
   backplate.material = backMat;
+  backplate.freezeWorldMatrix();
 
-  // Grid overlay lines (crisp cyan titanium grid behind blocks)
+  // Seamless Brushed Titanium PBR textures (from handoff_05) for forged board rim
+  const titAlbedo = new B.Texture('/assets/textures/tex_titanium_brushed_albedo.png', scene);
+  const titNormal = new B.Texture('/assets/textures/tex_titanium_normal.png', scene);
+  titAlbedo.uScale = 2;
+  titAlbedo.vScale = 8;
+  titNormal.uScale = 2;
+  titNormal.vScale = 8;
+
+  // Crisp cyan titanium grid lines behind blocks
   const gridMat = new B.StandardMaterial('gridLineMat', scene);
   gridMat.emissiveColor = B.Color3.FromHexString('#295875');
   gridMat.disableLighting = true;
@@ -204,21 +248,23 @@ export async function createRenderer(canvas, options = {}) {
     line.freezeWorldMatrix();
     gridLines.push(line);
   }
-  backplate.freezeWorldMatrix();
 
-  // Rim accent bar (cosmetic reward vault finish)
+  // Rim accent bar (cosmetic reward vault finish + brushed titanium PBR)
   const rimMat = new B.PBRMaterial('rimTrimMat', scene);
+  rimMat.albedoTexture = titAlbedo;
+  rimMat.bumpTexture = titNormal;
+  rimMat.bumpTexture.level = 0.35;
   rimMat.albedoColor = B.Color3.FromHexString(RIM_COLORS[rimTheme] || '#bfc8d4');
   rimMat.emissiveColor = B.Color3.FromHexString(RIM_COLORS[rimTheme] || '#bfc8d4').scale(0.32);
-  rimMat.metallic = 0.85;
-  rimMat.roughness = 0.22;
+  rimMat.metallic = 0.88;
+  rimMat.roughness = 0.24;
 
   const rimGroup = new B.TransformNode('rimGroup', scene);
   const rimBars = [
-    B.MeshBuilder.CreateBox('rimLBar', { width: 0.16, height: 20.4, depth: 0.32 }, scene),
-    B.MeshBuilder.CreateBox('rimRBar', { width: 0.16, height: 20.4, depth: 0.32 }, scene),
-    B.MeshBuilder.CreateBox('rimTBar', { width: 10.52, height: 0.16, depth: 0.32 }, scene),
-    B.MeshBuilder.CreateBox('rimBBar', { width: 10.52, height: 0.16, depth: 0.32 }, scene),
+    B.MeshBuilder.CreateBox('rimLBar', { width: 0.18, height: 20.44, depth: 0.34 }, scene),
+    B.MeshBuilder.CreateBox('rimRBar', { width: 0.18, height: 20.44, depth: 0.34 }, scene),
+    B.MeshBuilder.CreateBox('rimTBar', { width: 10.56, height: 0.18, depth: 0.34 }, scene),
+    B.MeshBuilder.CreateBox('rimBBar', { width: 10.56, height: 0.18, depth: 0.34 }, scene),
   ];
   rimBars[0].position.set(-0.18, 10, 0.1);
   rimBars[1].position.set(10.18, 10, 0.1);
@@ -229,12 +275,20 @@ export async function createRenderer(canvas, options = {}) {
     bar.parent = rimGroup;
   }
 
+  // Genuine Articulated 3D IMP Skeletal Rig standing on left obsidian pedestal (cleanly OUTSIDE the 10x20 grid!)
+  const impRig = createImpRig(scene, B, {
+    skin: impSkin,
+    position: { x: -3.25, y: 1.8, z: 0.55 },
+    scale: 1.48,
+    reducedMotion,
+  });
+  impRig.root.setEnabled(show3DImp);
+
   // Shield / Reflect holographic barrier around board
   const shieldMat = new B.StandardMaterial('shieldBarrierMat', scene);
   shieldMat.emissiveColor = B.Color3.FromHexString('#00d9ff');
   shieldMat.alpha = 0.28;
   shieldMat.disableLighting = true;
-  shieldMat.wireframe = false;
   const shieldAura = B.MeshBuilder.CreateBox('shieldAura', { width: 10.9, height: 20.9, depth: 0.9 }, scene);
   shieldAura.position.set(5, 10, 0.05);
   shieldAura.material = shieldMat;
@@ -246,7 +300,7 @@ export async function createRenderer(canvas, options = {}) {
   dangerMat.alpha = 0.0;
   dangerMat.disableLighting = true;
   const dangerPlane = B.MeshBuilder.CreatePlane('dangerZone', { width: 10.05, height: 4.05 }, scene);
-  dangerPlane.position.set(5, 18, 0.45);
+  dangerPlane.position.set(5, 18, 0.43);
   dangerPlane.material = dangerMat;
 
   // Incoming garbage telegraph gauge (outside right border of board)
@@ -280,7 +334,7 @@ export async function createRenderer(canvas, options = {}) {
     return g;
   });
 
-  // Line-clear sweep VFX bars (up to 4 simultaneous cleared rows)
+  // Line-clear sweep VFX bars
   const sweepMat = new B.StandardMaterial('sweepMat', scene);
   sweepMat.emissiveColor = B.Color3.FromHexString('#00f0ff');
   sweepMat.disableLighting = true;
@@ -293,7 +347,7 @@ export async function createRenderer(canvas, options = {}) {
   });
   let activeSweeps = [];
 
-  // Particle system for line clear / impact bursts (procedural soft glow dot texture)
+  // Particle system for line clear / impact bursts
   const pTex = new B.DynamicTexture('pGlowTex', 64, scene, false);
   const pCtx = pTex.getContext();
   const pGrad = pCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
@@ -321,19 +375,18 @@ export async function createRenderer(canvas, options = {}) {
   particles.gravity = new B.Vector3(0, -9, 0);
   particles.start();
 
-  // Asset management: pre-allocated cell pool + GLB containers (native glTF multi-part instancing)
+  // Asset management: pre-allocated cell pool + GLB containers
   const containers = [];
   let stageContainer = null;
   let stageRoot = null;
   let pylonContainer = null;
   let pylonNodes = [];
   let frameContainer = null;
-  const blockContainers = new Array(8).fill(null); // AssetContainers for values 1..7 (+8 garbage)
-  const glbPools = Array.from({ length: 8 }, () => []); // reusable TransformNode instances per color
+  const blockContainers = new Array(8).fill(null);
+  const glbPools = Array.from({ length: 8 }, () => []);
   let glbBlocksReady = false;
-  let assetsLoaded = { frame: false, stage: false, pylons: false, blocks: 0 };
+  let assetsLoaded = { frame: false, stage: false, pylons: false, blocks: 0, pbrTextures: true, impRig: true };
 
-  // Fallback box pool (200 cells) used until GLB block templates finish loading
   const fallbackBoxes = Array.from({ length: 200 }, (_, i) => {
     const m = B.MeshBuilder.CreateBox('fbCell' + i, { width: 0.92, height: 0.92, depth: 0.62 }, scene);
     m.position.set((i % 10) + 0.5, 19.5 - Math.floor(i / 10), 0);
@@ -366,12 +419,9 @@ export async function createRenderer(canvas, options = {}) {
       frameContainer = container;
       const root = new B.TransformNode('boardFrameRoot', scene);
       for (const m of container.rootNodes) m.parent = root;
-      // Place frame backing strictly behind the z=0 playfield blocks so active cells are 100% unobstructed
       root.position.set(5, 10, 0.92);
       assetsLoaded.frame = true;
-    } catch {
-      // Rim bars remain clean structural frame fallback
-    }
+    } catch {}
   }
 
   async function loadBlockTemplates() {
@@ -383,17 +433,14 @@ export async function createRenderer(canvas, options = {}) {
         containers.push(container);
         for (const mat of container.materials || []) {
           if (mat && mat.emissiveColor && (mat.emissiveColor.r + mat.emissiveColor.g + mat.emissiveColor.b) > 0.05) {
-            mat.emissiveIntensity = 1.5;
+            mat.emissiveIntensity = 1.55;
           }
         }
         blockContainers[i] = container;
         assetsLoaded.blocks++;
         loaded.push(i);
-      } catch {
-        // Fallback box remains active if a GLB fails to load
-      }
+      } catch {}
     }
-    // Load ivory GLB separately for forged gunmetal garbage rows (value 8)
     try {
       const gCont = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', 'obsidian_ivory.glb', scene);
       if (!disposed) {
@@ -418,7 +465,6 @@ export async function createRenderer(canvas, options = {}) {
     stageKey = key;
     const meta = STAGES[key];
 
-    // Dispose previous stage and pylon containers cleanly to prevent GPU memory leaks
     if (stageContainer) {
       stageContainer.removeAllFromScene();
       stageContainer.dispose();
@@ -436,7 +482,6 @@ export async function createRenderer(canvas, options = {}) {
     for (const n of pylonNodes) n.dispose();
     pylonNodes = [];
 
-    scene.clearColor = new B.Color4(...meta.clear);
     accentLight.diffuse = B.Color3.FromHexString(meta.accent);
     rimLightL.diffuse = B.Color3.FromHexString(meta.accent);
     rimLightR.diffuse = B.Color3.FromHexString(meta.secondary);
@@ -453,23 +498,20 @@ export async function createRenderer(canvas, options = {}) {
       stageRoot = root;
       for (const rn of container.rootNodes) rn.parent = root;
 
-      // Stage GLBs are authored in Z-up; rotate -PI/2 on X to align with Babylon Y-up
       root.rotation.x = -Math.PI / 2;
       const bounds = computeHierarchyBounds(root);
       const spanX = Math.max(bounds.size.x, 1);
       const normScale = 24.0 / spanX;
       root.scaling.setAll(normScale);
 
-      // Recompute after scaling to frame the 10x20 board cinematically from behind without ever occluding cells
       const scaledBounds = computeHierarchyBounds(root);
       const halfDepth = Math.max(scaledBounds.size.z * 0.5, 6);
-      root.position.set(5 - scaledBounds.center.x, -1.8 - scaledBounds.min.y, halfDepth + 4.5 - scaledBounds.center.z);
+      root.position.set(5 - scaledBounds.center.x, -2.0 - scaledBounds.min.y, halfDepth + 4.8 - scaledBounds.center.z);
       assetsLoaded.stage = true;
     } catch {
       assetsLoaded.stage = false;
     }
 
-    // Flanking Energy Pylons matching stage accent
     try {
       const pCont = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', meta.pylon, scene);
       if (disposed) { pCont.dispose(); return; }
@@ -479,8 +521,8 @@ export async function createRenderer(canvas, options = {}) {
       const leftRoot = new B.TransformNode('pylonLeft', scene);
       for (const rn of pCont.rootNodes) rn.parent = leftRoot;
       leftRoot.rotation.x = -Math.PI / 2;
-      leftRoot.scaling.setAll(1.55);
-      leftRoot.position.set(-2.4, 2.2, 2.4);
+      leftRoot.scaling.setAll(1.45);
+      leftRoot.position.set(-1.9, 6.2, 3.0);
 
       const rightRoot = new B.TransformNode('pylonRight', scene);
       for (const m of pCont.meshes) {
@@ -490,8 +532,8 @@ export async function createRenderer(canvas, options = {}) {
         }
       }
       rightRoot.rotation.x = -Math.PI / 2;
-      rightRoot.scaling.setAll(1.55);
-      rightRoot.position.set(12.4, 2.2, 2.4);
+      rightRoot.scaling.setAll(1.45);
+      rightRoot.position.set(12.2, 2.2, 2.4);
       pylonNodes.push(leftRoot, rightRoot);
       assetsLoaded.pylons = true;
     } catch {
@@ -499,10 +541,8 @@ export async function createRenderer(canvas, options = {}) {
     }
   }
 
-  // Kick off async GLB loading immediately (non-blocking, smooth progressive upgrade)
   const readyPromise = Promise.all([loadFrame(), loadBlockTemplates(), loadStage(stageKey)]);
 
-  // Live animation & FPS telemetry state
   let lastBoard = null;
   let lastEffects = {};
   let lastStateMeta = { shield: false, reflect: false, energy: 0, incoming: 0 };
@@ -558,9 +598,7 @@ export async function createRenderer(canvas, options = {}) {
       shakeTime = 0.28;
       shakeMag = kind === 'shield' ? 0.14 : 0.28;
     }
-    if (!disableFlashes) {
-      accentLight.intensity = 4.6;
-    }
+    if (!disableFlashes) accentLight.intensity = 4.6;
   }
 
   function syncBoardMeshes(b, effects = {}, meta = {}) {
@@ -591,7 +629,6 @@ export async function createRenderer(canvas, options = {}) {
           const res = cont.instantiateModelsToScene((name) => `${name}_${ci}_${slot}`, false);
           node = new B.TransformNode(`blk_${ci}_${slot}`, scene);
           for (const rn of res.rootNodes) rn.parent = node;
-          // Rotate PI around Y so glTF +Z chamfered silver+glow bezel faces the -Z camera directly
           node.rotation.y = Math.PI;
           glbPools[ci][slot] = node;
         }
@@ -611,7 +648,6 @@ export async function createRenderer(canvas, options = {}) {
       }
     }
 
-    // Ghost landing preview (hidden during Phantom perk)
     const now = Date.now();
     const showGhost = b.alive && Array.isArray(b.cells) && !(lastEffects.phantom > now);
     if (showGhost) {
@@ -642,7 +678,6 @@ export async function createRenderer(canvas, options = {}) {
       for (const g of ghostCells) g.setEnabled(false);
     }
 
-    // Shield / Reflect visual barrier
     const hasShield = Boolean(lastStateMeta.shield);
     const hasReflect = Boolean(lastStateMeta.reflect);
     shieldAura.isVisible = hasShield || hasReflect;
@@ -650,7 +685,6 @@ export async function createRenderer(canvas, options = {}) {
       shieldMat.emissiveColor = B.Color3.FromHexString(hasReflect ? '#a067ff' : '#00d9ff');
     }
 
-    // Incoming garbage telegraph bar
     const incoming = Math.min(12, Number(lastStateMeta.incoming || 0));
     telegraphBar.isVisible = incoming > 0;
     if (incoming > 0) {
@@ -659,7 +693,6 @@ export async function createRenderer(canvas, options = {}) {
     }
   }
 
-  // Continuous 60Hz render loop for smooth animations, lighting, and accurate FPS measurement
   engine.runRenderLoop(() => {
     if (disposed) return;
     const now = performance.now();
@@ -676,13 +709,12 @@ export async function createRenderer(canvas, options = {}) {
       fpsAccum = 0;
     }
 
-    // Smooth camera breathing + impact shake (honoring reducedMotion)
     let cx = baseCamPos.x;
     let cy = baseCamPos.y;
     let cz = baseCamPos.z;
     if (!reducedMotion && quality !== '3d-low') {
-      cx += Math.sin(animClock * 0.55) * 0.42;
-      cy += Math.cos(animClock * 0.4) * 0.22;
+      cx += Math.sin(animClock * 0.55) * 0.36;
+      cy += Math.cos(animClock * 0.4) * 0.2;
     }
     if (shakeTime > 0 && !reducedMotion) {
       shakeTime = Math.max(0, shakeTime - dt);
@@ -693,37 +725,27 @@ export async function createRenderer(canvas, options = {}) {
     camera.position.set(cx, cy, cz);
     camera.setTarget(camTarget);
 
-    // Subtle stage atmosphere rotation (only on high quality without reducedMotion)
     if (stageRoot && !reducedMotion && quality !== '3d-low') {
       stageRoot.rotation.y = Math.sin(animClock * 0.22) * 0.08;
     }
 
-    // Energy-reactive pylon pulse
     const energyRatio = Math.min(1, Number(lastStateMeta.energy || 0) / 100);
-    const targetAccent = 2.2 + energyRatio * 1.6 + Math.sin(animClock * 3) * 0.25;
+    const targetAccent = 2.4 + energyRatio * 1.6 + Math.sin(animClock * 3) * 0.25;
     accentLight.intensity += (targetAccent - accentLight.intensity) * Math.min(1, dt * 8);
 
-    // Danger zone pulse when top 5 rows are occupied
     const inDanger = Boolean(lastBoard && lastBoard.grid.slice(0, 5).some((r) => r.some(Boolean)));
-    if (inDanger) {
-      dangerMat.alpha = disableFlashes ? 0.22 : 0.16 + Math.abs(Math.sin(animClock * 5.2)) * 0.22;
-    } else {
-      dangerMat.alpha = 0;
-    }
+    dangerMat.alpha = inDanger ? (disableFlashes ? 0.22 : 0.16 + Math.abs(Math.sin(animClock * 5.2)) * 0.22) : 0;
 
-    // Shield pulse
     if (shieldAura.isVisible) {
       shieldMat.alpha = disableFlashes ? 0.2 : 0.16 + Math.sin(animClock * 4.5) * 0.08;
     }
 
-    // Update line-clear sweep animations
     if (activeSweeps.length) {
       let alive = 0;
       for (const sw of activeSweeps) {
         sw.t += dt * 3.8;
-        if (sw.t >= 1) {
-          sw.bar.setEnabled(false);
-        } else {
+        if (sw.t >= 1) sw.bar.setEnabled(false);
+        else {
           sw.bar.scaling.y = 1 - sw.t * 0.7;
           sw.bar.scaling.x = 1 + sw.t * 0.25;
           sweepMat.alpha = (1 - sw.t) * 0.88;
@@ -736,9 +758,7 @@ export async function createRenderer(canvas, options = {}) {
     scene.render();
   });
 
-  const onResize = () => {
-    if (!disposed) engine.resize();
-  };
+  const onResize = () => { if (!disposed) engine.resize(); };
   window.addEventListener('resize', onResize);
 
   return {
@@ -751,10 +771,30 @@ export async function createRenderer(canvas, options = {}) {
       if (disposed || nextStage === stageKey) return Promise.resolve();
       return loadStage(nextStage);
     },
+    setImpSkin(nextSkin) {
+      if (!disposed) {
+        impSkin = nextSkin;
+        impRig.setSkin(nextSkin);
+      }
+    },
+    setImpState(state, eventId) {
+      if (!disposed) return impRig.setState(state, eventId);
+      return false;
+    },
+    resetImp() {
+      if (!disposed) impRig.reset();
+    },
     setOptions(opts = {}) {
       if (disposed) return;
-      if (typeof opts.reducedMotion === 'boolean') reducedMotion = opts.reducedMotion;
+      if (typeof opts.reducedMotion === 'boolean') {
+        reducedMotion = opts.reducedMotion;
+        impRig.setReducedMotion(reducedMotion);
+      }
       if (typeof opts.disableFlashes === 'boolean') disableFlashes = opts.disableFlashes;
+      if (typeof opts.show3DImp === 'boolean') {
+        show3DImp = opts.show3DImp;
+        impRig.root.setEnabled(show3DImp);
+      }
       if (opts.quality && opts.quality !== quality) {
         quality = opts.quality === '3d-low' ? '3d-low' : '3d';
         applyScaling();
@@ -772,9 +812,7 @@ export async function createRenderer(canvas, options = {}) {
     },
     triggerLineClear,
     triggerImpact,
-    resize() {
-      if (!disposed) engine.resize();
-    },
+    resize() { if (!disposed) engine.resize(); },
     getStats() {
       return {
         fps: measuredFps,
@@ -783,6 +821,7 @@ export async function createRenderer(canvas, options = {}) {
         quality,
         assetsLoaded: { ...assetsLoaded },
         glbBlocksReady,
+        impRig: impRig.getState(),
         activeMeshes: scene.getActiveMeshes().length,
         totalMeshes: scene.meshes.length,
         disposed,
@@ -794,9 +833,14 @@ export async function createRenderer(canvas, options = {}) {
       window.removeEventListener('resize', onResize);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       engine.stopRenderLoop();
+      impRig.dispose();
       particles.dispose(true);
       pTex.dispose();
-      carbonTex.dispose();
+      carbonAlbedo.dispose();
+      carbonNormal.dispose();
+      carbonRough.dispose();
+      titAlbedo.dispose();
+      titNormal.dispose();
       if (glowLayer) glowLayer.dispose();
       if (stageContainer) stageContainer.dispose();
       if (pylonContainer) pylonContainer.dispose();

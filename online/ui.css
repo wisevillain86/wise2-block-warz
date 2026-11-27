@@ -22,12 +22,24 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 50% -10%, rgba(0, 217, 255, 0.16), transparent 52%),
-    repeating-linear-gradient(135deg, #0d1118 0 2px, #090b0f 2px 6px);
+  background-color: #090b0f;
+  background-image:
+    linear-gradient(180deg, rgba(6, 9, 14, 0.72), rgba(7, 10, 15, 0.86)),
+    url('/assets/ui/hero_lobby_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   color: #eef5ff;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  transition: background-image 0.35s ease;
+}
+
+.wordmark {
+  height: 50px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 0 14px rgba(0, 217, 255, 0.42));
 }
 
 .topbar {
@@ -389,11 +401,14 @@ button.gold-btn {
 .board-canvas-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1.42;
-  background: #060a11;
-  border: 1px solid #3c4d5e;
-  border-radius: 4px;
+  aspect-ratio: 1 / 1.32;
+  background-color: rgba(6, 10, 17, 0.55);
+  background-size: cover;
+  background-position: center;
+  border: 1px solid rgba(0, 217, 255, 0.42);
+  border-radius: 6px;
   overflow: hidden;
+  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.65);
 }
 
 .board-canvas-wrap.mode-2d {
@@ -500,9 +515,10 @@ button.gold-btn {
 }
 
 .perk-btn img {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(0, 217, 255, 0.35));
 }
 
 .perk-btn small {

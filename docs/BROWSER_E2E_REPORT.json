@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-26T08:31:35.338Z",
+  "timestamp": "2026-11-27T06:15:20.816Z",
   "browser": "chrome.exe",
   "checks": [
     {
@@ -10,7 +10,7 @@
     {
       "name": "IMP colorway selection updates preview",
       "passed": true,
-      "details": "/assets/imp/obsidian/standing/05.png"
+      "details": "/assets/imp/obsidian/standing/01.png"
     },
     {
       "name": "Account registration & persistent badge UI",
@@ -25,7 +25,7 @@
     {
       "name": "Create room in 3D mode",
       "passed": true,
-      "details": "code=EC1602"
+      "details": "code=B3662A"
     },
     {
       "name": "Second independent client joins room",
@@ -38,14 +38,19 @@
       "details": ""
     },
     {
-      "name": "Babylon 3D loads board frame, stage_forge.glb, pylons, and all 7 obsidian block GLBs",
+      "name": "Babylon 3D loads board frame, stage_forge.glb, pylons, PBR textures, 3D IMP rig, and all 7 obsidian block GLBs",
       "passed": true,
-      "details": "{\"frame\":true,\"stage\":true,\"pylons\":true,\"blocks\":7}"
+      "details": "{\"frame\":true,\"stage\":true,\"pylons\":true,\"blocks\":7,\"pbrTextures\":true,\"impRig\":{\"state\":\"idle\",\"seq\":-1,\"lastEvent\":-1,\"joints\":16,\"disposed\":false}}"
+    },
+    {
+      "name": "Articulated 3D IMP skeletal rig responds to perk event",
+      "passed": true,
+      "details": "{\"state\":\"perk\",\"seq\":-1,\"lastEvent\":9001,\"joints\":16,\"disposed\":false}"
     },
     {
       "name": "3D Forge Arena rendered & desktop performance measured",
       "passed": true,
-      "details": "12 FPS (84.32ms)"
+      "details": "14 FPS (71.94ms)"
     },
     {
       "name": "All 6 Phase 2 3D stages hot-swapped & verified",
@@ -55,7 +60,7 @@
     {
       "name": "Web Audio initialized with all 6 supplied WAV cues",
       "passed": true,
-      "details": "select, clear, shield, attack, elimination, victory"
+      "details": "select, clear, shield, victory, elimination, attack"
     },
     {
       "name": "Browser reload reconnects seamlessly to active match",
@@ -98,19 +103,20 @@
   ],
   "performance": {
     "desktop3D": {
-      "fps": 12,
-      "frameTimeMs": 84.32,
+      "fps": 14,
+      "frameTimeMs": 71.94,
       "softwareWebGL": true
     },
     "mobile2D": {
       "mode": "2d",
-      "fps": 6
+      "fps": 8
     }
   },
   "screenshots": [
     "docs/screenshots/05_reward_vault.png",
     "docs/screenshots/01_lobby_obsidian_forged.png",
     "docs/screenshots/02_3d_stage_forge.png",
+    "docs/screenshots/06_3d_stage_distorted.png",
     "docs/screenshots/03_3d_stage_championship.png",
     "docs/screenshots/04_mobile_portrait_controls.png"
   ],

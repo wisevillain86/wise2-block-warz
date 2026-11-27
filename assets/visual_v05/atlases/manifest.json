@@ -1,0 +1,49 @@
+{
+  "cell": 512,
+  "columns": 4,
+  "rows": 4,
+  "anchor": [
+    0.5,
+    0.85
+  ],
+  "clips": {
+    "idle": {
+      "start": 0,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    },
+    "hover": {
+      "start": 8,
+      "count": 8,
+      "fps": 12,
+      "loop": true
+    }
+  },
+  "skins": {
+    "ivory": {
+      "standing": "assets/imps/ivory_standing.png",
+      "atlas": "assets/atlases/ivory_motion.png"
+    },
+    "obsidian": {
+      "standing": "assets/imps/obsidian_standing.png",
+      "atlas": "assets/atlases/obsidian_motion.png"
+    },
+    "crimson": {
+      "standing": "assets/imps/crimson_standing.png",
+      "atlas": "assets/atlases/crimson_motion.png"
+    },
+    "cobalt": {
+      "standing": "assets/imps/cobalt_standing.png",
+      "atlas": "assets/atlases/cobalt_motion.png"
+    },
+    "phantom": {
+      "standing": "assets/imps/phantom_standing.png",
+      "atlas": "assets/atlases/phantom_motion.png"
+    },
+    "emerald": {
+      "standing": "assets/imps/emerald_standing.png",
+      "atlas": "assets/atlases/emerald_motion.png"
+    }
+  }
+}
