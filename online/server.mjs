@@ -1030,9 +1030,11 @@ const server = http.createServer(async (req, res) => {
     }
     const ext = path.extname(f);
     const cacheHeader =
-      decoded.startsWith('/assets/') || decoded.startsWith('/vendor/')
+      decoded.startsWith('/vendor/')
         ? 'public, max-age=3600'
-        : 'no-cache';
+        : decoded.startsWith('/assets/')
+          ? 'public, max-age=60, must-revalidate'
+          : 'no-store';
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': cacheHeader,

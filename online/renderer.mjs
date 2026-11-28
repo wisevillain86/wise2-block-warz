@@ -275,14 +275,14 @@ export async function createRenderer(canvas, options = {}) {
     bar.parent = rimGroup;
   }
 
-  // Genuine Articulated 3D IMP Skeletal Rig standing on left obsidian pedestal (cleanly OUTSIDE the 10x20 grid!)
+  // Approved V05 Studio IMP Sprite Rig standing on left obsidian pedestal (cleanly OUTSIDE the 10x20 grid!)
   const impRig = createImpRig(scene, B, {
     skin: impSkin,
-    position: { x: -3.25, y: 1.8, z: 0.55 },
-    scale: 1.48,
+    position: { x: -3.35, y: 2.1, z: 0.45 },
+    spriteSize: 5.5,
+    visible: show3DImp,
     reducedMotion,
   });
-  impRig.root.setEnabled(show3DImp);
 
   // Shield / Reflect holographic barrier around board
   const shieldMat = new B.StandardMaterial('shieldBarrierMat', scene);
@@ -793,7 +793,7 @@ export async function createRenderer(canvas, options = {}) {
       if (typeof opts.disableFlashes === 'boolean') disableFlashes = opts.disableFlashes;
       if (typeof opts.show3DImp === 'boolean') {
         show3DImp = opts.show3DImp;
-        impRig.root.setEnabled(show3DImp);
+        impRig.setVisible(show3DImp);
       }
       if (opts.quality && opts.quality !== quality) {
         quality = opts.quality === '3d-low' ? '3d-low' : '3d';

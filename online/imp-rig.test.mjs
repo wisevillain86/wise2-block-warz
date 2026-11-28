@@ -29,10 +29,18 @@ for (const c of Object.values(manifest.clips)) {
 assert.equal(end, manifest.frameCount);
 assert.ok(end <= manifest.rows * manifest.columns);
 
-// 3. Articulated 3D IMP Rig clips & all 6 colorway material specs
+// 3. Approved V11.1 Studio IMP Rig clips & all 6 colorway assets on disk (zero legacy /assets/imp/)
 assert.equal(Object.keys(IMP_SKIN_MATERIALS).length, 6);
 for (const skin of ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald']) {
-  assert.ok(IMP_SKIN_MATERIALS[skin], `Missing rig material for ${skin}`);
+  const spec = IMP_SKIN_MATERIALS[skin];
+  assert.ok(spec, `Missing rig material for ${skin}`);
+  for (const field of ['standing', 'standingPng', 'rigAtlas', 'rigAtlasPng']) {
+    const urlPath = spec[field].split('?')[0];
+    assert.ok(urlPath.startsWith('/assets/visual_v05/'), `${skin}.${field} must use approved visual_v05 path`);
+    assert.ok(!urlPath.includes('/assets/imp/'), `${skin}.${field} must never reference legacy /assets/imp/`);
+    const diskPath = new URL('..' + urlPath, import.meta.url);
+    assert.ok(fs.existsSync(diskPath), `Missing approved file on disk: ${urlPath}`);
+  }
 }
 let out;
 const p = new ImpPresentation({ clips: RIG_CLIPS, apply: (v) => (out = v) });
@@ -43,7 +51,7 @@ p.setState('takeoff', 2);
 for (let i = 0; i < 30; i++) p.update(16);
 assert.equal(p.state, 'airborne');
 p.setState('sitDown', 3);
-for (let i = 0; i < 35; i++) p.update(16);
+for (let i = 0; i < 70; i++) p.update(16);
 assert.equal(p.state, 'seated');
 
-console.log('PASS: ImpMotion clock, handoff_05 rig manifest (92 frames), 3D IMP rig 6 skins & 13 state transitions');
+console.log('PASS: ImpMotion clock, handoff_05 rig manifest (92 frames), V11.1 approved IMP 6 skins on disk & 13 state transitions');

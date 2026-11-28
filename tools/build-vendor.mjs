@@ -23,11 +23,14 @@ export { TransformNode } from '@babylonjs/core/Meshes/transformNode.js';
 export { SceneLoader } from '@babylonjs/core/Loading/sceneLoader.js';
 export { GlowLayer } from '@babylonjs/core/Layers/glowLayer.js';
 export { ParticleSystem } from '@babylonjs/core/Particles/particleSystem.js';
+export { SpriteManager } from '@babylonjs/core/Sprites/spriteManager.js';
+export { Sprite } from '@babylonjs/core/Sprites/sprite.js';
 
 import '@babylonjs/core/Loading/Plugins/index.js';
 import '@babylonjs/core/Materials/Textures/Loaders/index.js';
 import '@babylonjs/core/Layers/effectLayerSceneComponent.js';
 import '@babylonjs/core/Particles/particleSystemComponent.js';
+import '@babylonjs/core/Sprites/spriteSceneComponent.js';
 import '@babylonjs/core/Meshes/thinInstanceMesh.js';
 import '@babylonjs/loaders/glTF/index.js';
 `;

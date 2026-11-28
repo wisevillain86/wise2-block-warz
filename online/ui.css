@@ -189,10 +189,12 @@ button.gold-btn {
   overflow: hidden;
 }
 
-.imp-stage-frame img {
-  width: 192px;
-  height: 192px;
+.imp-stage-frame img,
+.imp-stage-frame canvas {
+  width: 204px;
+  height: 204px;
   object-fit: contain;
+  display: block;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
 }
 
@@ -329,9 +331,41 @@ button.gold-btn {
   gap: 4px;
 }
 
-.imp-live-card img {
-  width: 120px;
-  height: 120px;
+.imp-live-card img,
+.imp-live-card canvas {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  display: block;
+}
+
+.vault-imp-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, rgba(0, 217, 255, 0.12), rgba(9, 12, 18, 0.92));
+  border: 1px solid rgba(0, 217, 255, 0.32);
+  border-radius: 10px;
+}
+
+.vault-imp-header img {
+  width: 84px;
+  height: 84px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.65));
+}
+
+.result-imp-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.result-imp-cell img {
+  width: 34px;
+  height: 34px;
   object-fit: contain;
 }
 

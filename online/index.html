@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
   <link rel="icon" href="/assets/ui/shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/online/ui.css">
+  <link rel="stylesheet" href="/online/ui.css?v=11.1">
 </head>
 <body>
   <header class="topbar">
@@ -36,11 +36,11 @@
     <!-- LOBBY / ENTRY -->
     <section id="lobby" class="lobby-grid">
       <div class="card imp-showcase">
-        <h2>Original IMP Unit</h2>
+        <h2>Approved IMP Unit</h2>
         <div class="imp-stage-frame">
-          <img id="impShowcaseImg" src="/assets/imp/ivory/standing/00.png" alt="WISE² IMP">
+          <canvas id="impShowcaseCanvas" width="384" height="384" aria-label="WISE² IMP Showcase"></canvas>
         </div>
-        <div id="impShowcaseLabel" style="font-size:12px;letter-spacing:2px;color:#00d9ff;font-weight:700">IMP // IVORY EDITION</div>
+        <div id="impShowcaseLabel" style="font-size:12px;letter-spacing:2px;color:#00d9ff;font-weight:700">IMP // OBSIDIAN FORGED</div>
         <div id="skins" class="skin-grid"></div>
       </div>
 
@@ -117,7 +117,7 @@
         <aside class="side-rail">
           <div class="mini-box imp-live-card">
             <h4>IMP Unit</h4>
-            <img id="mainImpImg" src="/assets/imp/ivory/standing/00.png" alt="Player IMP">
+            <canvas id="mainImpCanvas" width="256" height="256" aria-label="Player IMP Unit"></canvas>
             <div class="energy-meter"><div id="energyFill" class="energy-fill"></div></div>
             <div id="energyMiniVal" style="font-size:11px;color:#00d9ff;margin-top:4px;font-weight:700">0 EN</div>
           </div>
@@ -222,9 +222,15 @@
         <h3>Cosmetic Reward Vault</h3>
         <button type="button" data-close-modal="vaultModal">Close</button>
       </div>
-      <p style="font-size:12px;color:#8fa5ba;margin-top:0">
-        100% Cosmetic · Earned exclusively through matches, XP, and victories. Zero pay-to-win stats.
-      </p>
+      <div class="vault-imp-header">
+        <img id="vaultImpImg" src="/assets/visual_v05/imps/obsidian_standing.webp?v=11.1" alt="Selected IMP">
+        <div>
+          <div id="vaultImpTitle" style="font-weight:800;color:#00d9ff;letter-spacing:1.2px">IMP // OBSIDIAN FORGED</div>
+          <p style="font-size:12px;color:#8fa5ba;margin:4px 0 0">
+            100% Cosmetic · Earned exclusively through matches, XP, and victories. Zero pay-to-win stats.
+          </p>
+        </div>
+      </div>
       <div id="vaultGrid" class="vault-grid"></div>
     </div>
   </div>
@@ -272,6 +278,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs"></script>
+  <script type="module" src="/online/client.mjs?v=11.1"></script>
 </body>
 </html>

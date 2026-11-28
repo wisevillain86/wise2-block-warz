@@ -1,0 +1,4 @@
+assets/**/*.wav filter=lfs diff=lfs merge=lfs -text
+assets/visual_v05/**/*.webp filter=lfs diff=lfs merge=lfs -text
+assets/visual_v05/**/*.png filter=lfs diff=lfs merge=lfs -text
+assets/**/*.glb filter=lfs diff=lfs merge=lfs -text

@@ -1759,8 +1759,8 @@
   },
   {
     "path": "assets\\visual_v05\\atlases\\manifest.json",
-    "bytes": 1072,
-    "sha256": "427627ba2a974c7d18af5c95855295fed6dc118a8c27c2219bb06a0cbf462d48"
+    "bytes": 1120,
+    "sha256": "f1d4fa91641c6129726804c3ee1d8efdc38612e316a5f10ec3bddd45d420cb67"
   },
   {
     "path": "assets\\visual_v05\\atlases\\obsidian_motion.png",
@@ -1778,9 +1778,19 @@
     "sha256": "edd599e69756bd68ce5493503035cb0da0adf2c1eb55adf5d2fa37bed16c0f50"
   },
   {
+    "path": "assets\\visual_v05\\imps\\cobalt_standing.webp",
+    "bytes": 189558,
+    "sha256": "64dd5abd01a348ce840d3963e23bf2a48fc55f5d2b38d14b93b7ff3c77afbea5"
+  },
+  {
     "path": "assets\\visual_v05\\imps\\crimson_standing.png",
     "bytes": 797936,
     "sha256": "07c1bba4783031ccaeec50b561a074deddca1810a995d7fd4b12435ae66c37fb"
+  },
+  {
+    "path": "assets\\visual_v05\\imps\\crimson_standing.webp",
+    "bytes": 177514,
+    "sha256": "c59697250ab315a1713036733a7aef11df85a20c89d06b1fa414696341e81d27"
   },
   {
     "path": "assets\\visual_v05\\imps\\emerald_standing.png",
@@ -1788,9 +1798,19 @@
     "sha256": "820ebb843d0752557bfe1477cf12c689b20a65ce9e99107826a166cf6b569755"
   },
   {
+    "path": "assets\\visual_v05\\imps\\emerald_standing.webp",
+    "bytes": 205390,
+    "sha256": "a73ad1de21e7ccd583319dbb3e182702bd1adda5836ffaf451896ad893c5913f"
+  },
+  {
     "path": "assets\\visual_v05\\imps\\ivory_standing.png",
     "bytes": 787006,
     "sha256": "aa2812f699948654df05f6f20f21601c84e3826ecbdbaec2f2c7d672b27da1a5"
+  },
+  {
+    "path": "assets\\visual_v05\\imps\\ivory_standing.webp",
+    "bytes": 184248,
+    "sha256": "3d892a39a9a1a1658a3ce0fac2d2cd29019407137b13e33ac212eb57ab0e30fc"
   },
   {
     "path": "assets\\visual_v05\\imps\\obsidian_standing.png",
@@ -1798,9 +1818,19 @@
     "sha256": "d4b54a17a85dcde8879c9d4512e5a6b4bf80110979fe0f27b9f916439e575b9b"
   },
   {
+    "path": "assets\\visual_v05\\imps\\obsidian_standing.webp",
+    "bytes": 190182,
+    "sha256": "1b4bddb174243b8876b754514a52e8e984425685b05a65f2b5b957734da3f37a"
+  },
+  {
     "path": "assets\\visual_v05\\imps\\phantom_standing.png",
     "bytes": 880038,
     "sha256": "3685386dfe5944b2f3d1996204dde530c95b1747f32c2e33fecc1db0c6d9097b"
+  },
+  {
+    "path": "assets\\visual_v05\\imps\\phantom_standing.webp",
+    "bytes": 220532,
+    "sha256": "e16b8cc14c63d3f08dfb64079fbd685e156f57a5cdc02fab1a6b3b01d44c4d96"
   },
   {
     "path": "assets\\visual_v05\\rig_atlases\\cobalt_rig.png",
@@ -1808,9 +1838,19 @@
     "sha256": "11b256864dec082aa15cd1b550fc8c7a29c98d319dcc92bc1f04a5ae278f914b"
   },
   {
+    "path": "assets\\visual_v05\\rig_atlases\\cobalt_rig.webp",
+    "bytes": 3203410,
+    "sha256": "2f06d247e466d78c4d6144e0f4e3143a615d4aaf8cfaabda088e85142d2b55ec"
+  },
+  {
     "path": "assets\\visual_v05\\rig_atlases\\crimson_rig.png",
     "bytes": 7852877,
     "sha256": "170df999124b39b7c7ff3444d0e42aa18ae58349b56b6ed3d7bcacf6e1ae529c"
+  },
+  {
+    "path": "assets\\visual_v05\\rig_atlases\\crimson_rig.webp",
+    "bytes": 2931158,
+    "sha256": "ea077fd634c3cf66f3f84d738554f4d43d0aa83d0292bcd88e7e892350f57381"
   },
   {
     "path": "assets\\visual_v05\\rig_atlases\\emerald_rig.png",
@@ -1818,14 +1858,24 @@
     "sha256": "1f4b93c7d6ff293fdd9dbad51a7106020331311797a778e36717f622e413b771"
   },
   {
+    "path": "assets\\visual_v05\\rig_atlases\\emerald_rig.webp",
+    "bytes": 3226470,
+    "sha256": "7c7bd9f1f67e5221aa28938c72e4f51de0c0c15ad62fc39f1666c76f2562c8c4"
+  },
+  {
     "path": "assets\\visual_v05\\rig_atlases\\ivory_rig.png",
     "bytes": 7585669,
     "sha256": "a1dd8c8596729f6e894df21280c89f31f2b8d946bcaebb6207e9463f87f0d6f5"
   },
   {
+    "path": "assets\\visual_v05\\rig_atlases\\ivory_rig.webp",
+    "bytes": 2774026,
+    "sha256": "bdd7ae5fdce8d65d7089db52bdbd61566a03da289a6f95946500f804a21a2215"
+  },
+  {
     "path": "assets\\visual_v05\\rig_atlases\\manifest.json",
-    "bytes": 1385,
-    "sha256": "4ba4352083d664ddc7969987b8eb97331d8fd0306a4b83230158837031bf5415"
+    "bytes": 1470,
+    "sha256": "9af014ffc979392d4c0e7766d5e517c65f8947c36133ea7691b6acd27994ced2"
   },
   {
     "path": "assets\\visual_v05\\rig_atlases\\obsidian_rig.png",
@@ -1833,8 +1883,18 @@
     "sha256": "65a69bda9e7aca365e98f027ebbac2531b4cb6a775f785973d04ddf23a09548d"
   },
   {
+    "path": "assets\\visual_v05\\rig_atlases\\obsidian_rig.webp",
+    "bytes": 3162402,
+    "sha256": "86c546bac30cacbc6dea8dc711a9bae2d6ac0ca71568c4e2d901c06e33d3e8e5"
+  },
+  {
     "path": "assets\\visual_v05\\rig_atlases\\phantom_rig.png",
     "bytes": 8471681,
     "sha256": "58d41baadeac00fccb55f2983b3003cc512bacc995fd3330c401fa0adc9d34f7"
+  },
+  {
+    "path": "assets\\visual_v05\\rig_atlases\\phantom_rig.webp",
+    "bytes": 3365190,
+    "sha256": "216e7f3923d20271acdcba3af8d1157e02d8c5bb8cb127ececa0ddba6c79d276"
   }
 ]

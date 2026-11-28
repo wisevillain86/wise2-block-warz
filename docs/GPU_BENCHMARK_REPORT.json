@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-27T06:55:17.247Z",
+  "timestamp": "2026-11-28T06:52:36.590Z",
   "results": [
     {
       "label": "Desktop 3D Cinematic (1366x860)",
@@ -9,11 +9,11 @@
         "height": 860
       },
       "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
-      "avgFps": 60,
+      "avgFps": 59,
       "maxFps": 60,
-      "frameTimeMs": 16.67,
+      "frameTimeMs": 16.66,
       "samples": [
-        60,
+        57,
         60,
         60,
         60,
@@ -30,7 +30,7 @@
       "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "avgFps": 60,
       "maxFps": 60,
-      "frameTimeMs": 16.65,
+      "frameTimeMs": 16.68,
       "samples": [
         60,
         60,
@@ -48,10 +48,10 @@
       },
       "gpuRenderer": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A1) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "avgFps": 60,
-      "maxFps": 60,
-      "frameTimeMs": 16.68,
+      "maxFps": 61,
+      "frameTimeMs": 16.66,
       "samples": [
-        60,
+        61,
         60,
         60,
         60,

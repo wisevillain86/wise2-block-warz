@@ -3,6 +3,7 @@ import { createAudioEngine } from './audio.mjs';
 import { COSMETIC_VAULT, rankTier } from './progression.mjs';
 import { PERK_META } from './arsenal.mjs';
 import { ImpPresentation } from './imp-presentation.mjs';
+import { IMP_SKIN_MATERIALS, RIG_CLIPS, ASSET_VER } from './imp-rig.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
@@ -51,8 +52,9 @@ try {
   if (savedKeys) settings.keys = { ...DEFAULT_KEYS, ...savedKeys };
 } catch {}
 
-let skin = localStorage.getItem('bw-skin') || 'ivory';
-if (!SKINS.includes(skin)) skin = 'ivory';
+let skin = localStorage.getItem('bw-skin') || 'obsidian';
+if (!SKINS.includes(skin)) skin = 'obsidian';
+let debugSkinOverride = null;
 
 let authState = {
   authToken: localStorage.getItem('bw-auth-token') || null,
@@ -76,20 +78,11 @@ let activeRendererCanvas = null;
 let rendererAttempted = false;
 let lastSyncedStage = null;
 
-// Single authoritative ImpPresentation controller for the 2D HUD mascot (no double animation clocks!)
-const HUD_CLIPS = Object.freeze({
-  idle: { start: 0, count: 12, fps: 8, loop: true },
-  seated: { start: 0, count: 12, fps: 6, loop: true },
-  airborne: { start: 0, count: 12, fps: 12, loop: true },
-  perk: { start: 0, count: 12, fps: 14, loop: false, next: 'idle' },
-  damage: { start: 0, count: 12, fps: 14, loop: false, next: 'idle' },
-  victory: { start: 0, count: 12, fps: 12, loop: false, next: 'idle' },
-  defeat: { start: 0, count: 12, fps: 8, loop: false },
-});
+// Single authoritative ImpPresentation controller for the 2D HUD & Lobby IMP (approved 92-frame V05 rig atlas)
 const hudMascot = new ImpPresentation({
-  clips: HUD_CLIPS,
+  clips: RIG_CLIPS,
   apply: ({ frame }) => {
-    impAnimFrame = frame % 12;
+    impAnimFrame = frame;
   },
 });
 let rebindingAction = null;
@@ -99,8 +92,71 @@ let fps2dCount = 0;
 let fps2dStamp = performance.now();
 let measured2dFps = 60;
 
-const sprite = (s, pose = 'standing', frame = 0) =>
-  `/assets/imp/${s}/${pose}/${String(frame % 12).padStart(2, '0')}.png`;
+// Approved V11.1 Studio IMP image caches (assets/visual_v05 — zero legacy IMP sprite references)
+const standingCache = {};
+const rigAtlasCache = {};
+
+function getSkinSpec(s) {
+  return IMP_SKIN_MATERIALS[s] || IMP_SKIN_MATERIALS.obsidian;
+}
+
+function preloadStanding(s) {
+  const key = IMP_SKIN_MATERIALS[s] ? s : 'obsidian';
+  if (standingCache[key]) return standingCache[key];
+  const spec = getSkinSpec(key);
+  const im = new Image();
+  im.decoding = 'async';
+  im.onerror = () => {
+    if (!im.dataset.fb) {
+      im.dataset.fb = '1';
+      im.src = spec.standingPng;
+    }
+  };
+  im.src = spec.standing;
+  standingCache[key] = im;
+  return im;
+}
+
+function ensureRigAtlas(s) {
+  const key = IMP_SKIN_MATERIALS[s] ? s : 'obsidian';
+  if (rigAtlasCache[key]) return rigAtlasCache[key];
+  const spec = getSkinSpec(key);
+  const im = new Image();
+  im.decoding = 'async';
+  im.onerror = () => {
+    if (!im.dataset.fb) {
+      im.dataset.fb = '1';
+      im.src = spec.rigAtlasPng;
+    }
+  };
+  im.src = spec.rigAtlas;
+  rigAtlasCache[key] = im;
+  return im;
+}
+
+for (const s of SKINS) preloadStanding(s);
+
+function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const key = IMP_SKIN_MATERIALS[skinKey] ? skinKey : 'obsidian';
+  const atlas = ensureRigAtlas(key);
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  if (atlas.complete && atlas.naturalWidth >= 3840) {
+    const f = Math.max(0, Math.min(91, Math.floor(frameIndex || 0)));
+    const sx = (f % 10) * 384;
+    const sy = Math.floor(f / 10) * 384;
+    ctx.drawImage(atlas, sx, sy, 384, 384, 0, 0, w, h);
+  } else {
+    const st = preloadStanding(key);
+    if (st.complete && st.naturalWidth > 0) {
+      ctx.drawImage(st, 0, 0, st.naturalWidth, st.naturalHeight, 0, 0, w, h);
+    }
+  }
+}
 
 // Unlock Web Audio on first user gesture
 const unlockOnce = () => {
@@ -240,26 +296,36 @@ function initLobbyControls() {
   const skinsBox = $('skins');
   skinsBox.replaceChildren();
   for (const s of SKINS) {
+    const spec = getSkinSpec(s);
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'skin-btn' + (s === skin ? ' selected' : '');
     b.dataset.skin = s;
     const im = new Image();
-    im.src = sprite(s, 'standing', 0);
-    im.alt = `IMP ${s}`;
+    im.src = spec.standing;
+    im.onerror = () => {
+      if (!im.dataset.fb) {
+        im.dataset.fb = '1';
+        im.src = spec.standingPng;
+      }
+    };
+    im.alt = `IMP ${spec.label}`;
     b.append(im, document.createTextNode(s));
     b.onclick = () => {
       skin = s;
       localStorage.setItem('bw-skin', s);
       audio.playSelect();
+      ensureRigAtlas(s);
+      hudMascot.setState('perk');
       document.querySelectorAll('#skins button').forEach((x) => x.classList.toggle('selected', x === b));
-      $('impShowcaseImg').src = sprite(skin, 'standing', impAnimFrame);
-      $('impShowcaseLabel').textContent = `IMP // ${skin.toUpperCase()} EDITION`;
+      $('impShowcaseLabel').textContent = `IMP // ${spec.label}`;
+      drawImpCanvas($('impShowcaseCanvas'), skin, settings.reducedMotion ? 0 : impAnimFrame);
     };
     skinsBox.append(b);
   }
-  $('impShowcaseImg').src = sprite(skin, 'standing', 0);
-  $('impShowcaseLabel').textContent = `IMP // ${skin.toUpperCase()} EDITION`;
+  ensureRigAtlas(skin);
+  $('impShowcaseLabel').textContent = `IMP // ${getSkinSpec(skin).label}`;
+  drawImpCanvas($('impShowcaseCanvas'), skin, 0);
 
   // Populate 6 arena stage options
   const stageSel = $('stageSelect');
@@ -686,6 +752,7 @@ function render(d) {
 
   const me = d.players.find((p) => p.id === session?.id);
   if (!me) return;
+  const effectiveSkin = debugSkinOverride || me.skin;
   const now = Date.now();
   const isHost = d.hostId === session.id;
 
@@ -727,17 +794,21 @@ function render(d) {
         : 'NEXT: ' + (me.board.next !== null ? ['I', 'O', 'T', 'J', 'L', 'S', 'Z'][me.board.next] : '?')
       : '';
 
-  // Live IMP Pose (Original approved sprites only, kept outside active board cells!)
+  // Live Approved IMP Presentation (V11.1 studio rig atlas, kept cleanly outside active board cells!)
   const activeFx = Object.entries(me.effects || {})
     .filter(([, exp]) => exp > now)
     .map(([k]) => k);
-  const myPose =
-    d.phase === 'lobby' || (me.board && !me.board.alive)
-      ? 'seated'
-      : activeFx.length || impReactionUntil > now
-        ? 'airborne'
-        : 'standing';
-  $('mainImpImg').src = sprite(me.skin, myPose, settings.reducedMotion ? 0 : impAnimFrame);
+  const busyOneShot = ['perk', 'damage', 'victory', 'defeat'].includes(hudMascot.state);
+  if (!busyOneShot) {
+    const desiredState =
+      d.phase === 'lobby' || (me.board && !me.board.alive)
+        ? 'seated'
+        : activeFx.length || impReactionUntil > now
+          ? 'airborne'
+          : 'idle';
+    if (hudMascot.state !== desiredState) hudMascot.setState(desiredState);
+  }
+  drawImpCanvas($('mainImpCanvas'), effectiveSkin, settings.reducedMotion ? 0 : impAnimFrame);
 
   // Main panel effects & classes
   const mainPanel = $('mainPanel');
@@ -776,7 +847,7 @@ function render(d) {
       applyArenaBackdrop(d.stage);
       createRenderer(glCanvas, {
         stage: d.stage,
-        skin: me.skin,
+        skin: effectiveSkin,
         quality: settings.quality,
         reducedMotion: settings.reducedMotion,
         disableFlashes: settings.disableFlashes,
@@ -798,7 +869,7 @@ function render(d) {
           if (latestRoom) {
             const cur = latestRoom.players.find((p) => p.id === session?.id);
             if (cur?.board) {
-              activeRenderer.setImpSkin(cur.skin);
+              activeRenderer.setImpSkin(debugSkinOverride || cur.skin);
               activeRenderer.draw(cur.board, cur.effects, {
                 shield: cur.shield,
                 reflect: cur.reflect,
@@ -821,7 +892,7 @@ function render(d) {
         activeRenderer.setStage(d.stage);
         applyArenaBackdrop(d.stage);
       }
-      activeRenderer.setImpSkin(me.skin);
+      activeRenderer.setImpSkin(effectiveSkin);
       activeRenderer.setOptions({
         rimTheme: me.loadout?.rim || 'titanium-standard',
         trailTheme: me.loadout?.trail || 'cyan-spark',
@@ -884,9 +955,17 @@ function render(d) {
     const fx = card.querySelector('.effect');
 
     const pFx = Object.entries(p.effects || {}).filter(([, exp]) => exp > now).map(([k]) => k);
-    const pose = d.phase === 'lobby' || (p.board && !p.board.alive) ? 'seated' : pFx.length ? 'airborne' : 'standing';
-    const nextSrc = sprite(p.skin, pose, settings.reducedMotion ? 0 : impAnimFrame);
-    if (!img.src.endsWith(nextSrc)) img.src = nextSrc;
+    const pSpec = getSkinSpec(p.skin);
+    if (!img.src.endsWith(pSpec.standing) && !img.src.endsWith(pSpec.standingPng)) {
+      img.onerror = () => {
+        if (!img.dataset.fb) {
+          img.dataset.fb = '1';
+          img.src = pSpec.standingPng;
+        }
+      };
+      img.src = pSpec.standing;
+      img.alt = `IMP ${pSpec.label}`;
+    }
 
     const crew = d.mode.startsWith('team') ? ` C${p.team + 1}` : '';
     const statusTag = p.disconnected ? ' [DC]' : p.board && !p.board.alive ? ' OUT' : '';
@@ -919,8 +998,10 @@ function render(d) {
     tbody.replaceChildren();
     const sorted = [...d.results].sort((a, b) => Number(b.won) - Number(a.won) || b.score - a.score);
     for (const [idx, row] of sorted.entries()) {
+      const rowSkin = row.skin || d.players?.find((p) => p.id === row.id)?.skin || 'obsidian';
+      const rowSpec = getSkinSpec(rowSkin);
       const tr = document.createElement('tr');
-      tr.innerHTML = `<td>#${idx + 1}</td><td>${escapeHtml(row.name)}</td><td>${d.mode.startsWith('team') ? 'Crew ' + (row.team + 1) : 'FFA'}</td><td>${row.score}</td><td>${row.lines}</td><td>+${row.xp} XP</td><td>${row.won ? 'WIN' : '—'}</td>`;
+      tr.innerHTML = `<td>#${idx + 1}</td><td><span class="result-imp-cell"><img src="${rowSpec.standing}" alt="IMP ${escapeHtml(rowSpec.label)}"><span>${escapeHtml(row.name)}</span></span></td><td>${d.mode.startsWith('team') ? 'Crew ' + (row.team + 1) : 'FFA'}</td><td>${row.score}</td><td>${row.lines}</td><td>+${row.xp} XP</td><td>${row.won ? 'WIN' : '—'}</td>`;
       tbody.append(tr);
     }
   } else {
@@ -945,6 +1026,20 @@ async function openVault() {
   grid.replaceChildren();
   const prof = authState.profile || { level: 1, wins: 0, matches: 0, loadout: {} };
   const unlockedSet = new Set(authState.unlocked);
+  const vSpec = getSkinSpec(skin);
+  const vImg = $('vaultImpImg');
+  if (vImg) {
+    vImg.onerror = () => {
+      if (!vImg.dataset.fb) {
+        vImg.dataset.fb = '1';
+        vImg.src = vSpec.standingPng;
+      }
+    };
+    vImg.src = vSpec.standing;
+    vImg.alt = `IMP ${vSpec.label}`;
+  }
+  const vTitle = $('vaultImpTitle');
+  if (vTitle) vTitle.textContent = `IMP // ${vSpec.label} · ${prof.loadout?.title || 'FORGE INITIATE'}`;
   for (const item of COSMETIC_VAULT) {
     const unlocked = unlockedSet.has(item.id);
     const equipped = prof.loadout?.[item.slot] === item.id;
@@ -1285,10 +1380,13 @@ function hudAnimLoop(now) {
   lastRafTs = now;
   if (!settings.reducedMotion) {
     hudMascot.update(dt);
-    if (!$('lobby').hidden) {
-      const nextSrc = sprite(skin, 'standing', impAnimFrame);
-      if (!$('impShowcaseImg').src.endsWith(nextSrc)) $('impShowcaseImg').src = nextSrc;
-    }
+  }
+  const frameToDraw = settings.reducedMotion ? 0 : impAnimFrame;
+  if (!$('lobby').hidden) {
+    drawImpCanvas($('impShowcaseCanvas'), skin, frameToDraw);
+  } else if (!$('roomSection').hidden) {
+    const me = latestRoom?.players?.find((p) => p.id === session?.id);
+    drawImpCanvas($('mainImpCanvas'), debugSkinOverride || me?.skin || skin, frameToDraw);
   }
   requestAnimationFrame(hudAnimLoop);
 }
@@ -1329,6 +1427,37 @@ window.__BW_DEBUG__ = {
   setStage: (s) => {
     applyArenaBackdrop(s);
     return activeRenderer ? activeRenderer.setStage(s) : Promise.resolve();
+  },
+  setSkin: (s) => {
+    if (s === null) {
+      debugSkinOverride = null;
+      return true;
+    }
+    if (!SKINS.includes(s)) return false;
+    debugSkinOverride = s;
+    skin = s;
+    localStorage.setItem('bw-skin', s);
+    ensureRigAtlas(s);
+    const spec = getSkinSpec(s);
+    if ($('impShowcaseLabel')) $('impShowcaseLabel').textContent = `IMP // ${spec.label}`;
+    document.querySelectorAll('#skins button').forEach((x) => x.classList.toggle('selected', x.dataset.skin === s));
+    if (activeRenderer) activeRenderer.setImpSkin(s);
+    drawImpCanvas($('impShowcaseCanvas'), s, settings.reducedMotion ? 0 : impAnimFrame);
+    drawImpCanvas($('mainImpCanvas'), s, settings.reducedMotion ? 0 : impAnimFrame);
+    return true;
+  },
+  getLoadedImpAssets: () => {
+    const me = latestRoom?.players?.find((p) => p.id === session?.id);
+    const activeSkin = debugSkinOverride || me?.skin || skin;
+    const spec = getSkinSpec(activeSkin);
+    return {
+      assetVersion: ASSET_VER,
+      activeSkin,
+      standingUrl: spec.standing,
+      rigAtlasUrl: spec.rigAtlas,
+      rigLoaded: Boolean(rigAtlasCache[activeSkin]?.complete && rigAtlasCache[activeSkin]?.naturalWidth >= 3840),
+      rendererImpRig: activeRenderer ? activeRenderer.getStats().impRig : null,
+    };
   },
   setImpState: (st, id) => {
     hudMascot.setState(st, id);
