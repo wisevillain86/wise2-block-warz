@@ -4,6 +4,7 @@ import { COSMETIC_VAULT, rankTier } from './progression.mjs';
 import { PERK_META } from './arsenal.mjs';
 import { ImpPresentation } from './imp-presentation.mjs';
 import { IMP_SKIN_MATERIALS, RIG_CLIPS, ASSET_VER } from './imp-rig.mjs';
+import { createGamepadController, XBOX_CONTROLS_LEGEND } from './gamepad.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
@@ -23,6 +24,7 @@ const DEFAULT_KEYS = {
   left: 'ArrowLeft',
   right: 'ArrowRight',
   rotate: 'ArrowUp',
+  rotate_ccw: 'z',
   down: 'ArrowDown',
   drop: ' ',
   hold: 'c',
@@ -41,6 +43,7 @@ let settings = {
   disableFlashes: localStorage.getItem('bw-disable-flashes') === '1',
   colorblind: localStorage.getItem('bw-colorblind') === '1',
   touchGestures: localStorage.getItem('bw-touch-gestures') !== '0',
+  rumble: localStorage.getItem('bw-rumble') !== '0',
   show3DImp: localStorage.getItem('bw-3d-imp') !== '0',
   experimentalAtlas:
     new URLSearchParams(location.search).has('rig') ||
@@ -203,6 +206,7 @@ function saveSettings() {
   localStorage.setItem('bw-disable-flashes', settings.disableFlashes ? '1' : '0');
   localStorage.setItem('bw-colorblind', settings.colorblind ? '1' : '0');
   localStorage.setItem('bw-touch-gestures', settings.touchGestures ? '1' : '0');
+  localStorage.setItem('bw-rumble', settings.rumble ? '1' : '0');
   localStorage.setItem('bw-3d-imp', settings.show3DImp ? '1' : '0');
   localStorage.setItem('bw-exp-atlas', settings.experimentalAtlas ? '1' : '0');
   localStorage.setItem('bw-keys', JSON.stringify(settings.keys));
@@ -1101,6 +1105,7 @@ function renderSettingsModal() {
   $('optNoFlash').checked = settings.disableFlashes;
   $('optColorblind').checked = settings.colorblind;
   $('optTouch').checked = settings.touchGestures;
+  if ($('optRumble')) $('optRumble').checked = settings.rumble;
   $('opt3DImp').checked = settings.show3DImp;
   $('optExpAtlas').checked = settings.experimentalAtlas;
 
@@ -1109,7 +1114,8 @@ function renderSettingsModal() {
   for (const [actKey, label] of [
     ['left', 'Move Left'],
     ['right', 'Move Right'],
-    ['rotate', 'Rotate'],
+    ['rotate', 'Rotate CW'],
+    ['rotate_ccw', 'Rotate CCW'],
     ['down', 'Soft Drop'],
     ['drop', 'Hard Drop'],
     ['hold', 'Hold Piece'],
@@ -1124,6 +1130,7 @@ function renderSettingsModal() {
     };
     kb.append(btn);
   }
+  updateGamepadUI();
 }
 
 async function toggleRankedQueue() {
@@ -1242,6 +1249,7 @@ function wireEvents() {
   $('optNoFlash').onchange = (e) => { settings.disableFlashes = e.target.checked; saveSettings(); };
   $('optColorblind').onchange = (e) => { settings.colorblind = e.target.checked; saveSettings(); if (latestRoom) render(latestRoom); };
   $('optTouch').onchange = (e) => { settings.touchGestures = e.target.checked; saveSettings(); };
+  if ($('optRumble')) $('optRumble').onchange = (e) => { settings.rumble = e.target.checked; saveSettings(); };
   $('opt3DImp').onchange = (e) => { settings.show3DImp = e.target.checked; saveSettings(); };
   $('optExpAtlas').onchange = (e) => { settings.experimentalAtlas = e.target.checked; saveSettings(); };
 
@@ -1373,11 +1381,104 @@ function wireEvents() {
   });
 }
 
+// Wireless Xbox / Standard Gamepad controller integration
+function updateGamepadUI(st = gamepadCtrl?.getStatus()) {
+  const badge = $('gamepadBadge');
+  const statusEl = $('gamepadStatus');
+  const legendEl = $('gamepadLegend');
+  if (badge) {
+    badge.hidden = !st?.connected;
+    if (st?.connected) badge.textContent = `🎮 ${st.label.toUpperCase()}`;
+  }
+  if (statusEl) {
+    statusEl.textContent = st?.connected
+      ? `Connected: ${st.label} (${st.id})`
+      : 'No controller detected — press any button on your Xbox controller to connect.';
+    statusEl.style.color = st?.connected ? '#27d88a' : '#9cb3c9';
+  }
+  if (legendEl && !legendEl.childElementCount) {
+    for (const item of XBOX_CONTROLS_LEGEND) {
+      const chip = document.createElement('span');
+      chip.className = 'pill-badge';
+      chip.style.fontSize = '11px';
+      chip.innerHTML = `<strong>${item.input}</strong> · ${item.action}`;
+      legendEl.append(chip);
+    }
+  }
+}
+
+function triggerRumble(strong, duration, weak = strong * 0.45) {
+  if (!settings.rumble || settings.reducedMotion) return;
+  gamepadCtrl.rumble(strong, duration, weak);
+}
+
+const gamepadCtrl = createGamepadController({
+  onConnectionChange: (st) => {
+    updateGamepadUI(st);
+    if (st.connected) {
+      triggerRumble(0.25, 70, 0.15);
+    }
+  },
+  onAction: (action) => {
+    audio.unlock();
+    if (action === 'start') {
+      if (session && latestRoom?.phase === 'lobby' && !$('start').hidden && !$('start').disabled) {
+        $('start').click();
+      } else if (session && latestRoom?.phase === 'ended' && !$('rematch').hidden && !$('rematch').disabled) {
+        $('rematch').click();
+      }
+      return;
+    }
+    if (!session || latestRoom?.phase !== 'playing') return;
+
+    if (['left', 'right', 'rotate', 'rotate_ccw', 'down', 'drop', 'hold'].includes(action)) {
+      if (action === 'drop') {
+        audio.playDrop();
+        triggerRumble(0.32, 55, 0.12);
+      } else {
+        audio.playMove();
+      }
+      act('move', { action });
+      return;
+    }
+
+    if (action === 'cycleTarget') {
+      const t = $('target');
+      if (t && t.options.length > 1) {
+        t.selectedIndex = (t.selectedIndex + 1) % t.options.length;
+        t.dispatchEvent(new Event('change'));
+        audio.playSelect();
+      }
+      return;
+    }
+
+    if (action === 'usePerk') {
+      const offerBtn = document.querySelector('#perks button[data-perk-op="choose"]:not(:disabled)');
+      const perkBtn = document.querySelector('#perks button[data-perk-op="perk"]:not(:disabled)');
+      const btn = offerBtn || perkBtn;
+      if (btn) {
+        btn.click();
+        triggerRumble(0.45, 90, 0.25);
+      }
+    }
+  },
+});
+
+addEventListener('gamepadconnected', () => {
+  gamepadCtrl.poll(performance.now());
+  updateGamepadUI();
+});
+addEventListener('gamepaddisconnected', () => {
+  gamepadCtrl.poll(performance.now());
+  updateGamepadUI();
+});
+
 // Single frame-rate-independent HUD animation loop driven by ImpPresentation (zero double clocks)
 let lastRafTs = performance.now();
 function hudAnimLoop(now) {
   const dt = Math.min(100, now - lastRafTs);
   lastRafTs = now;
+  gamepadCtrl.poll(now);
   if (!settings.reducedMotion) {
     hudMascot.update(dt);
   }
@@ -1424,6 +1525,7 @@ window.__BW_DEBUG__ = {
   getState: () => latestRoom,
   getRendererStats: () => (activeRenderer ? activeRenderer.getStats() : { mode: '2d', fps: measured2dFps }),
   getAudioStatus: () => audio.getStatus(),
+  getGamepadStatus: () => gamepadCtrl.getStatus(),
   setStage: (s) => {
     applyArenaBackdrop(s);
     return activeRenderer ? activeRenderer.setStage(s) : Promise.resolve();
@@ -1470,6 +1572,7 @@ window.__BW_DEBUG__ = {
 initLobbyControls();
 wireEvents();
 applyBodyPrefs();
+updateGamepadUI();
 refreshProfile();
 
 try {

@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-28T06:49:49.169Z",
+  "timestamp": "2026-12-02T22:02:08.697Z",
   "browser": "chrome.exe",
   "checks": [
     {
@@ -15,7 +15,7 @@
     {
       "name": "IMP colorway selection renders approved V05 rig atlas on showcase canvas",
       "passed": true,
-      "details": "IMP // OBSIDIAN FORGED · pixels=49982"
+      "details": "IMP // OBSIDIAN FORGED · pixels=48960"
     },
     {
       "name": "Account registration & persistent badge UI",
@@ -30,7 +30,7 @@
     {
       "name": "Create room in 3D mode",
       "passed": true,
-      "details": "code=904524"
+      "details": "code=823621"
     },
     {
       "name": "Second independent client joins room",
@@ -55,12 +55,12 @@
     {
       "name": "3D Forge Arena rendered & desktop performance measured",
       "passed": true,
-      "details": "20 FPS (50.84ms)"
+      "details": "19 FPS (53.63ms)"
     },
     {
       "name": "Web Audio initialized with all 6 supplied WAV cues",
       "passed": true,
-      "details": "select, attack, victory, shield, clear, elimination"
+      "details": "attack, clear, select, elimination, shield, victory"
     },
     {
       "name": "Browser reload reconnects seamlessly to active match",
@@ -70,7 +70,7 @@
     {
       "name": "Opponent departure concludes match, awards XP, and renders approved IMPs on Victory screen",
       "passed": true,
-      "details": "VICTORY · +119 XP · LEVEL 1 · 1 WINS · portraits=2"
+      "details": "VICTORY · +127 XP · LEVEL 1 · 1 WINS · portraits=2"
     },
     {
       "name": "Host rematch returns room cleanly to lobby",
@@ -178,13 +178,13 @@
   ],
   "performance": {
     "desktop3D": {
-      "fps": 20,
-      "frameTimeMs": 50.84,
+      "fps": 19,
+      "frameTimeMs": 53.63,
       "softwareWebGL": true
     },
     "mobile2D": {
       "mode": "2d",
-      "fps": 6
+      "fps": 8
     }
   },
   "screenshots": [

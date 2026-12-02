@@ -74,8 +74,10 @@ export class Board {
       this.used = true;
       return 0;
     }
-    if (a === 'rotate') {
-      let c = this.cells.map(([x, y]) => [-y, x]);
+    if (a === 'rotate' || a === 'rotate_ccw') {
+      let c = a === 'rotate_ccw'
+        ? this.cells.map(([x, y]) => [y, -x])
+        : this.cells.map(([x, y]) => [-y, x]);
       const mx = Math.min(...c.map((p) => p[0]));
       const my = Math.min(...c.map((p) => p[1]));
       c = c.map(([x, y]) => [x - mx, y - my]);

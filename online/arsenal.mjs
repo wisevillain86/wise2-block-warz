@@ -233,10 +233,10 @@ export function use(r, p, k, target, now = Date.now()) {
 
 export function action(p, a, now = Date.now()) {
   if (p.effects.lockdown > now && a === 'hold') return null;
-  if (p.effects.freeze > now && ['left', 'right', 'rotate'].includes(a) && now - (p.lastMotion || 0) < 250) {
+  if (p.effects.freeze > now && ['left', 'right', 'rotate', 'rotate_ccw'].includes(a) && now - (p.lastMotion || 0) < 250) {
     return null;
   }
-  if (['left', 'right', 'rotate'].includes(a)) p.lastMotion = now;
+  if (['left', 'right', 'rotate', 'rotate_ccw'].includes(a)) p.lastMotion = now;
   if (p.effects.flip > now) return a === 'left' ? 'right' : a === 'right' ? 'left' : a;
   return a;
 }
