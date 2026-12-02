@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: wise2-block-warz
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATA_DIR
+        value: /app/data
+      - key: AUTH_SECRET
+        generateValue: true
