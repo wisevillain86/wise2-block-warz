@@ -182,7 +182,25 @@ const IMP_QUIPS = {
 
 let impQuipIdx = 0;
 let impDropStomp = 0;
+let impBurst = 0;
+let impBurstColor = null;
 let impHudBubbleTimer = null;
+
+// Deterministic depth-layered bokeh embers for the IMP showcase & HUD (back + front parallax)
+const IMP_EMBERS = Array.from({ length: 14 }, (_, i) => ({
+  x: 0.14 + ((i * 0.6180339) % 1) * 0.72,
+  phase: i * 1.37,
+  speed: 0.14 + (i % 5) * 0.045,
+  drift: 0.03 + (i % 3) * 0.018,
+  radius: i >= 10 ? 0.022 + (i % 3) * 0.01 : 0.011 + (i % 4) * 0.005,
+  foreground: i >= 10,
+  useGold: i % 3 === 0,
+}));
+
+function triggerImpBurst(color = null, strength = 1.0) {
+  impBurst = Math.max(impBurst, strength);
+  impBurstColor = color;
+}
 
 function speakImp(category = 'lobby', customText = null) {
   const pool = IMP_QUIPS[category] || IMP_QUIPS.lobby;
@@ -208,12 +226,25 @@ function speakImp(category = 'lobby', customText = null) {
   }
 }
 
+function drawBokehEmber(ctx, x, y, r, color, alpha) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.28, color);
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const key = IMP_SKIN_MATERIALS[skinKey] ? skinKey : 'obsidian';
   const spec = getSkinSpec(key);
+  const secondary = key === 'obsidian' || key === 'emerald' ? '#eab846' : key === 'crimson' ? '#ff8734' : '#00d9ff';
   const atlas = ensureRigAtlas(key);
   const w = canvas.width;
   const h = canvas.height;
@@ -221,73 +252,148 @@ function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
 
   const nowSec = performance.now() / 1000;
   const st = hudMascot.state || 'idle';
-  if (impDropStomp > 0) impDropStomp = Math.max(0, impDropStomp - 0.08);
+  if (impDropStomp > 0) impDropStomp = Math.max(0, impDropStomp - 0.09);
+  if (impBurst > 0) impBurst = Math.max(0, impBurst - 0.032);
 
-  // Kinetic groove, swagger sway, energy aura & state-driven motion (never flips W² emblem)
+  // Subtle, weighty character motion (zero rubbery distortion of studio IMP artwork)
   let bobY = 0;
   let swayX = 0;
-  let scaleX = 1;
-  let scaleY = 1;
   let tilt = 0;
+  const beat = Math.sin(nowSec * 3.4) * 0.5 + 0.5;
   if (!settings.reducedMotion) {
-    const beat = Math.abs(Math.sin(nowSec * 3.9));
     if (st === 'perk' || st === 'victory') {
-      bobY = -h * (0.04 + Math.abs(Math.sin(nowSec * 8.5)) * 0.055);
-      scaleX = 1.045;
-      scaleY = 1.065;
-      tilt = Math.sin(nowSec * 7.8) * 0.07;
+      bobY = -h * (0.025 + Math.abs(Math.sin(nowSec * 6.5)) * 0.028);
+      tilt = Math.sin(nowSec * 5.2) * 0.035;
     } else if (st === 'takeoff' || st === 'airborne') {
-      bobY = -h * (0.065 + Math.sin(nowSec * 6.2) * 0.025);
-      scaleX = 0.96;
-      scaleY = 1.06;
+      bobY = -h * (0.048 + Math.sin(nowSec * 5.0) * 0.016);
     } else if (st === 'damage') {
-      swayX = Math.sin(nowSec * 36) * w * 0.035;
-      tilt = Math.sin(nowSec * 30) * 0.1;
+      swayX = Math.sin(nowSec * 34) * w * 0.026;
+      tilt = Math.sin(nowSec * 28) * 0.06;
     } else {
-      bobY = -beat * h * 0.028 + impDropStomp * h * 0.035;
-      scaleX = 1 + (1 - beat) * 0.025 + impDropStomp * 0.06;
-      scaleY = 1 + beat * 0.025 - impDropStomp * 0.05;
-      tilt = Math.sin(nowSec * 1.95) * 0.032;
+      bobY = -beat * h * 0.014 + impDropStomp * h * 0.022;
+      tilt = Math.sin(nowSec * 1.55) * 0.016;
     }
+  }
 
-    // Colorway energy aura + orbiting hype sparks behind IMP
-    ctx.save();
-    const cx = w * 0.5;
-    const cy = h * 0.56;
-    const auraRad = w * (0.36 + beat * 0.05 + (st === 'perk' || st === 'victory' ? 0.08 : 0));
-    const grad = ctx.createRadialGradient(cx, cy, w * 0.06, cx, cy, auraRad);
-    grad.addColorStop(0, spec.accent);
-    grad.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
-    ctx.globalAlpha = st === 'perk' || st === 'victory' ? 0.48 : 0.28;
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, auraRad, 0, Math.PI * 2);
-    ctx.fill();
+  const cx = w * 0.5;
+  const floorY = h * 0.885;
 
-    // Pulsing floor halo ring
-    ctx.strokeStyle = spec.accent;
-    ctx.lineWidth = Math.max(2, w * 0.008);
-    ctx.globalAlpha = 0.42 + beat * 0.25;
+  // LAYER 1: Volumetric atmospheric rim-lighting & angled studio light shafts (behind IMP)
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const rimGrad = ctx.createRadialGradient(cx, h * 0.46, w * 0.04, cx, h * 0.48, w * 0.46);
+  rimGrad.addColorStop(0, spec.accent);
+  rimGrad.addColorStop(0.45, 'rgba(0, 0, 0, 0)');
+  ctx.globalAlpha = 0.22 + beat * 0.06 + impBurst * 0.16;
+  ctx.fillStyle = rimGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Angled volumetric light shafts
+  const shaft1 = ctx.createLinearGradient(w * 0.1, 0, w * 0.58, h * 0.92);
+  shaft1.addColorStop(0, spec.accent);
+  shaft1.addColorStop(0.75, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.09 + impBurst * 0.08;
+  ctx.fillStyle = shaft1;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.02, 0);
+  ctx.lineTo(w * 0.28, 0);
+  ctx.lineTo(w * 0.68, h);
+  ctx.lineTo(w * 0.34, h);
+  ctx.closePath();
+  ctx.fill();
+
+  const shaft2 = ctx.createLinearGradient(w * 0.9, 0, w * 0.42, h * 0.92);
+  shaft2.addColorStop(0, secondary);
+  shaft2.addColorStop(0.75, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.07 + impBurst * 0.07;
+  ctx.fillStyle = shaft2;
+  ctx.beginPath();
+  ctx.moveTo(w * 0.72, 0);
+  ctx.lineTo(w * 0.98, 0);
+  ctx.lineTo(w * 0.66, h);
+  ctx.lineTo(w * 0.32, h);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // LAYER 2: Forged perspective pedestal — floor glow, counter-rotating segmented tech arcs & grounding shadow
+  ctx.save();
+  const floorGlow = ctx.createRadialGradient(cx, floorY, 2, cx, floorY, w * 0.36);
+  floorGlow.addColorStop(0, spec.accent);
+  floorGlow.addColorStop(0.55, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.26 + beat * 0.08 + impBurst * 0.2;
+  ctx.fillStyle = floorGlow;
+  ctx.save();
+  ctx.translate(cx, floorY);
+  ctx.scale(1, 0.26);
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.36, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  const rot1 = settings.reducedMotion ? 0.3 : nowSec * 0.55;
+  const rot2 = settings.reducedMotion ? -0.4 : -nowSec * 0.38;
+  ctx.save();
+  ctx.translate(cx, floorY);
+  ctx.scale(1, 0.27);
+  ctx.lineCap = 'round';
+
+  ctx.strokeStyle = spec.accent;
+  ctx.lineWidth = Math.max(1.4, w * 0.006);
+  ctx.globalAlpha = 0.48 + beat * 0.16;
+  for (let i = 0; i < 3; i++) {
+    const a0 = rot1 + (i * Math.PI * 2) / 3;
     ctx.beginPath();
-    ctx.ellipse(cx, h * 0.89, w * (0.28 + beat * 0.03), h * 0.045, 0, 0, Math.PI * 2);
+    ctx.arc(0, 0, w * 0.31, a0, a0 + 1.15);
     ctx.stroke();
+  }
 
-    // Orbiting energy sparks
-    ctx.fillStyle = st === 'damage' ? '#ff2e4c' : spec.accent;
-    for (let i = 0; i < 6; i++) {
-      const ang = nowSec * (st === 'perk' ? 3.8 : 1.7) + (i * Math.PI * 2) / 6;
-      const sxp = cx + Math.cos(ang) * w * 0.34;
-      const syp = cy + Math.sin(ang * 1.4) * h * 0.28;
-      ctx.globalAlpha = 0.4 + 0.4 * Math.sin(nowSec * 5 + i);
-      ctx.fillRect(sxp - 2.5, syp - 2.5, 5, 5);
+  ctx.strokeStyle = secondary;
+  ctx.lineWidth = Math.max(1.0, w * 0.004);
+  ctx.globalAlpha = 0.36 + impBurst * 0.25;
+  for (let i = 0; i < 4; i++) {
+    const a0 = rot2 + (i * Math.PI * 2) / 4;
+    ctx.beginPath();
+    ctx.arc(0, 0, w * 0.37, a0, a0 + 0.65);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Realistic dark contact shadow directly under IMP boots (anchors weight)
+  const shadowScale = Math.max(0.75, 1 + bobY / (h * 0.18));
+  const contactGrad = ctx.createRadialGradient(cx, floorY, 2, cx, floorY, w * 0.24 * shadowScale);
+  contactGrad.addColorStop(0, 'rgba(0, 0, 0, 0.82)');
+  contactGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.32)');
+  contactGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = contactGrad;
+  ctx.save();
+  ctx.translate(cx + swayX * 0.5, floorY);
+  ctx.scale(1, 0.28);
+  ctx.beginPath();
+  ctx.arc(0, 0, w * 0.24 * shadowScale, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+  ctx.restore();
+
+  // LAYER 3: Background depth-of-field bokeh embers (behind IMP)
+  if (!settings.reducedMotion) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const e of IMP_EMBERS) {
+      if (e.foreground) continue;
+      const yFrac = 1 - ((nowSec * e.speed + e.phase) % 1);
+      const xFrac = e.x + Math.sin(nowSec * 1.3 + e.phase) * e.drift;
+      const edgeFade = Math.sin(yFrac * Math.PI);
+      const col = e.useGold ? secondary : spec.accent;
+      drawBokehEmber(ctx, xFrac * w, (0.1 + yFrac * 0.82) * h, w * e.radius, col, 0.42 * edgeFade);
     }
     ctx.restore();
   }
 
+  // LAYER 4: Approved Studio IMP Artwork (crisp, non-mirrored W² emblem)
   ctx.save();
-  ctx.translate(w * 0.5 + swayX, h * 0.52 + bobY);
+  ctx.translate(cx + swayX, h * 0.51 + bobY);
   ctx.rotate(tilt);
-  ctx.scale(scaleX, scaleY);
   if (atlas.complete && atlas.naturalWidth >= 3840) {
     const f = Math.max(0, Math.min(91, Math.floor(frameIndex || 0)));
     const sx = (f % 10) * 384;
@@ -300,6 +406,33 @@ function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
     }
   }
   ctx.restore();
+
+  // LAYER 5: Foreground depth-of-field parallax embers + feathered energy shockwave on emotes/perks
+  if (!settings.reducedMotion) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const e of IMP_EMBERS) {
+      if (!e.foreground) continue;
+      const yFrac = 1 - ((nowSec * e.speed * 1.25 + e.phase) % 1);
+      const xFrac = e.x + Math.cos(nowSec * 1.1 + e.phase) * e.drift * 1.4;
+      const edgeFade = Math.sin(yFrac * Math.PI);
+      const col = st === 'damage' ? '#ff2e4c' : e.useGold ? secondary : spec.accent;
+      drawBokehEmber(ctx, xFrac * w, (0.18 + yFrac * 0.74) * h, w * e.radius, col, 0.34 * edgeFade);
+    }
+
+    if (impBurst > 0.02) {
+      const progress = 1 - impBurst;
+      const ringR = w * (0.12 + progress * 0.38);
+      const bCol = impBurstColor || spec.accent;
+      ctx.strokeStyle = bCol;
+      ctx.lineWidth = Math.max(1.5, w * 0.012 * impBurst);
+      ctx.globalAlpha = impBurst * 0.55;
+      ctx.beginPath();
+      ctx.arc(cx, h * 0.5, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 }
 
 // Unlock Web Audio on first user gesture
@@ -492,6 +625,7 @@ function initLobbyControls() {
       speakImp('attack');
     }
     backdrop.triggerPulse(getSkinSpec(skin).accent, 0.55);
+    triggerImpBurst(getSkinSpec(skin).accent, 1.0);
   };
   if ($('impShowcaseFrame')) {
     $('impShowcaseFrame').onclick = () => triggerLobbyEmote('taunt');

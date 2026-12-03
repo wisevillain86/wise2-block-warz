@@ -180,26 +180,20 @@ export function createImpRig(scene, B, options = {}) {
       let scaleY = 1;
       let angle = 0;
       if (!reducedMotion) {
-        const beat = Math.abs(Math.sin(rigClock * 3.8));
+        const beat = Math.sin(rigClock * 3.2) * 0.5 + 0.5;
         if (state === 'perk' || state === 'victory') {
-          bobY = 0.28 + Math.abs(Math.sin(rigClock * 8.5)) * 0.42;
-          scaleX = 1.05;
-          scaleY = 1.07;
-          angle = Math.sin(rigClock * 7.5) * 0.08;
+          bobY = 0.18 + Math.abs(Math.sin(rigClock * 6.5)) * 0.24;
+          angle = Math.sin(rigClock * 5.2) * 0.04;
         } else if (state === 'takeoff' || state === 'airborne') {
-          bobY = 0.48 + Math.sin(rigClock * 6.0) * 0.16;
-          scaleX = 0.96;
-          scaleY = 1.06;
+          bobY = 0.34 + Math.sin(rigClock * 5.0) * 0.1;
         } else if (state === 'damage') {
-          swayX = Math.sin(rigClock * 34.0) * 0.22;
-          angle = Math.sin(rigClock * 28.0) * 0.12;
+          swayX = Math.sin(rigClock * 34.0) * 0.16;
+          angle = Math.sin(rigClock * 28.0) * 0.07;
         } else {
-          bobY = beat * 0.14;
-          scaleX = 1 + (1 - beat) * 0.025;
-          scaleY = 1 + beat * 0.025;
-          angle = Math.sin(rigClock * 1.9) * 0.035;
+          bobY = beat * 0.07;
+          angle = Math.sin(rigClock * 1.5) * 0.018;
         }
-        pedestalRing.scaling.set(1 + beat * 0.04, 1 + beat * 0.04, 1);
+        pedestalRing.scaling.set(1 + beat * 0.025, 1 + beat * 0.025, 1);
       }
       sprite.position.set(position.x + swayX, position.y + spriteSize * 0.44 + bobY, position.z - 0.15);
       sprite.width = spriteSize * scaleX;
