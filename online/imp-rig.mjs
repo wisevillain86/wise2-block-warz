@@ -163,23 +163,59 @@ export function createImpRig(scene, B, options = {}) {
 
   mountApprovedSprite(currentSkin);
 
+  let rigClock = 0;
+
   // Single authoritative ImpPresentation controller (never mirrored, frame-rate independent)
   const controller = new ImpPresentation({
     clips: RIG_CLIPS,
     initial: { ...basePos },
     smoothing: 14,
     snapDistance: 6,
-    apply: ({ position, frame }) => {
+    apply: ({ position, frame, state }) => {
       if (!sprite || disposed) return;
       root.position.set(position.x, position.y, position.z);
-      sprite.position.set(position.x, position.y + spriteSize * 0.44, position.z - 0.15);
+      let bobY = 0;
+      let swayX = 0;
+      let scaleX = 1;
+      let scaleY = 1;
+      let angle = 0;
+      if (!reducedMotion) {
+        const beat = Math.abs(Math.sin(rigClock * 3.8));
+        if (state === 'perk' || state === 'victory') {
+          bobY = 0.28 + Math.abs(Math.sin(rigClock * 8.5)) * 0.42;
+          scaleX = 1.05;
+          scaleY = 1.07;
+          angle = Math.sin(rigClock * 7.5) * 0.08;
+        } else if (state === 'takeoff' || state === 'airborne') {
+          bobY = 0.48 + Math.sin(rigClock * 6.0) * 0.16;
+          scaleX = 0.96;
+          scaleY = 1.06;
+        } else if (state === 'damage') {
+          swayX = Math.sin(rigClock * 34.0) * 0.22;
+          angle = Math.sin(rigClock * 28.0) * 0.12;
+        } else {
+          bobY = beat * 0.14;
+          scaleX = 1 + (1 - beat) * 0.025;
+          scaleY = 1 + beat * 0.025;
+          angle = Math.sin(rigClock * 1.9) * 0.035;
+        }
+        pedestalRing.scaling.set(1 + beat * 0.04, 1 + beat * 0.04, 1);
+      }
+      sprite.position.set(position.x + swayX, position.y + spriteSize * 0.44 + bobY, position.z - 0.15);
+      sprite.width = spriteSize * scaleX;
+      sprite.height = spriteSize * scaleY;
+      sprite.angle = angle;
       sprite.cellIndex = reducedMotion ? 0 : frame;
       sprite.invertU = false; // NEVER mirror W² emblem!
     },
   });
 
   const observer = scene.onBeforeRenderObservable.add(() => {
-    if (!disposed) controller.update(scene.getEngine().getDeltaTime());
+    if (!disposed) {
+      const dt = scene.getEngine().getDeltaTime();
+      if (!reducedMotion) rigClock += Math.min(0.1, Math.max(0, dt / 1000));
+      controller.update(dt);
+    }
   });
 
   return {

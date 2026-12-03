@@ -141,26 +141,165 @@ function ensureRigAtlas(s) {
 
 for (const s of SKINS) preloadStanding(s);
 
+const IMP_QUIPS = {
+  lobby: [
+    "Impin' ain't easy... watch this.",
+    'Obsidian Forged. Built different.',
+    'Locked in. Who wants smoke?',
+    'WISE² in the building.',
+    'No crowns needed — the board speaks.',
+    'Wise Villain mode: ON.',
+  ],
+  clear: [
+    'CLEAN SWEEP!',
+    "STACK 'EM UP!",
+    'WISE VILLAIN MODE!',
+    'TOO SMOOTH!',
+    'LINE WIPED — KEEP GOING!',
+  ],
+  attack: [
+    'HOLD THAT!',
+    'SPECIAL DELIVERY!',
+    'ARSENAL UNLEASHED!',
+    'PRESSURE SENT!',
+  ],
+  shield: [
+    'NOT TODAY!',
+    'RETURN TO SENDER!',
+    'FORTRESS LOCKED!',
+  ],
+  damage: [
+    'OH WE TRADING NOW?',
+    'SHAKE IT OFF — LOCK IN.',
+    'PRESSURE MAKES DIAMONDS.',
+  ],
+  victory: [
+    'TOO EASY. RUN IT BACK.',
+    'WISE² OWNS THIS ARENA.',
+    "IMPIN' AIN'T EASY — WE MADE IT LOOK IT.",
+  ],
+};
+
+let impQuipIdx = 0;
+let impDropStomp = 0;
+let impHudBubbleTimer = null;
+
+function speakImp(category = 'lobby', customText = null) {
+  const pool = IMP_QUIPS[category] || IMP_QUIPS.lobby;
+  const text = customText || pool[impQuipIdx++ % pool.length];
+  const lobbyEl = $('impLobbyBubble');
+  if (lobbyEl && !$('lobby')?.hidden) {
+    lobbyEl.textContent = text;
+    lobbyEl.style.animation = 'none';
+    void lobbyEl.offsetWidth;
+    lobbyEl.style.animation = '';
+  }
+  const hudEl = $('impHudBubble');
+  if (hudEl && !$('roomSection')?.hidden) {
+    hudEl.textContent = text;
+    hudEl.hidden = false;
+    hudEl.style.animation = 'none';
+    void hudEl.offsetWidth;
+    hudEl.style.animation = '';
+    if (impHudBubbleTimer) clearTimeout(impHudBubbleTimer);
+    impHudBubbleTimer = setTimeout(() => {
+      if (hudEl) hudEl.hidden = true;
+    }, 2800);
+  }
+}
+
 function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const key = IMP_SKIN_MATERIALS[skinKey] ? skinKey : 'obsidian';
+  const spec = getSkinSpec(key);
   const atlas = ensureRigAtlas(key);
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+
+  const nowSec = performance.now() / 1000;
+  const st = hudMascot.state || 'idle';
+  if (impDropStomp > 0) impDropStomp = Math.max(0, impDropStomp - 0.08);
+
+  // Kinetic groove, swagger sway, energy aura & state-driven motion (never flips W² emblem)
+  let bobY = 0;
+  let swayX = 0;
+  let scaleX = 1;
+  let scaleY = 1;
+  let tilt = 0;
+  if (!settings.reducedMotion) {
+    const beat = Math.abs(Math.sin(nowSec * 3.9));
+    if (st === 'perk' || st === 'victory') {
+      bobY = -h * (0.04 + Math.abs(Math.sin(nowSec * 8.5)) * 0.055);
+      scaleX = 1.045;
+      scaleY = 1.065;
+      tilt = Math.sin(nowSec * 7.8) * 0.07;
+    } else if (st === 'takeoff' || st === 'airborne') {
+      bobY = -h * (0.065 + Math.sin(nowSec * 6.2) * 0.025);
+      scaleX = 0.96;
+      scaleY = 1.06;
+    } else if (st === 'damage') {
+      swayX = Math.sin(nowSec * 36) * w * 0.035;
+      tilt = Math.sin(nowSec * 30) * 0.1;
+    } else {
+      bobY = -beat * h * 0.028 + impDropStomp * h * 0.035;
+      scaleX = 1 + (1 - beat) * 0.025 + impDropStomp * 0.06;
+      scaleY = 1 + beat * 0.025 - impDropStomp * 0.05;
+      tilt = Math.sin(nowSec * 1.95) * 0.032;
+    }
+
+    // Colorway energy aura + orbiting hype sparks behind IMP
+    ctx.save();
+    const cx = w * 0.5;
+    const cy = h * 0.56;
+    const auraRad = w * (0.36 + beat * 0.05 + (st === 'perk' || st === 'victory' ? 0.08 : 0));
+    const grad = ctx.createRadialGradient(cx, cy, w * 0.06, cx, cy, auraRad);
+    grad.addColorStop(0, spec.accent);
+    grad.addColorStop(0.55, 'rgba(0, 0, 0, 0)');
+    ctx.globalAlpha = st === 'perk' || st === 'victory' ? 0.48 : 0.28;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, auraRad, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Pulsing floor halo ring
+    ctx.strokeStyle = spec.accent;
+    ctx.lineWidth = Math.max(2, w * 0.008);
+    ctx.globalAlpha = 0.42 + beat * 0.25;
+    ctx.beginPath();
+    ctx.ellipse(cx, h * 0.89, w * (0.28 + beat * 0.03), h * 0.045, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Orbiting energy sparks
+    ctx.fillStyle = st === 'damage' ? '#ff2e4c' : spec.accent;
+    for (let i = 0; i < 6; i++) {
+      const ang = nowSec * (st === 'perk' ? 3.8 : 1.7) + (i * Math.PI * 2) / 6;
+      const sxp = cx + Math.cos(ang) * w * 0.34;
+      const syp = cy + Math.sin(ang * 1.4) * h * 0.28;
+      ctx.globalAlpha = 0.4 + 0.4 * Math.sin(nowSec * 5 + i);
+      ctx.fillRect(sxp - 2.5, syp - 2.5, 5, 5);
+    }
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(w * 0.5 + swayX, h * 0.52 + bobY);
+  ctx.rotate(tilt);
+  ctx.scale(scaleX, scaleY);
   if (atlas.complete && atlas.naturalWidth >= 3840) {
     const f = Math.max(0, Math.min(91, Math.floor(frameIndex || 0)));
     const sx = (f % 10) * 384;
     const sy = Math.floor(f / 10) * 384;
-    ctx.drawImage(atlas, sx, sy, 384, 384, 0, 0, w, h);
+    ctx.drawImage(atlas, sx, sy, 384, 384, -w * 0.46, -h * 0.48, w * 0.92, h * 0.92);
   } else {
-    const st = preloadStanding(key);
-    if (st.complete && st.naturalWidth > 0) {
-      ctx.drawImage(st, 0, 0, st.naturalWidth, st.naturalHeight, 0, 0, w, h);
+    const stImg = preloadStanding(key);
+    if (stImg.complete && stImg.naturalWidth > 0) {
+      ctx.drawImage(stImg, 0, 0, stImg.naturalWidth, stImg.naturalHeight, -w * 0.46, -h * 0.48, w * 0.92, h * 0.92);
     }
   }
+  ctx.restore();
 }
 
 // Unlock Web Audio on first user gesture
@@ -329,11 +468,38 @@ function initLobbyControls() {
       audio.playSelect();
       ensureRigAtlas(s);
       hudMascot.setState('perk');
+      speakImp('lobby');
       document.querySelectorAll('#skins button').forEach((x) => x.classList.toggle('selected', x === b));
       $('impShowcaseLabel').textContent = `IMP // ${spec.label}`;
       drawImpCanvas($('impShowcaseCanvas'), skin, settings.reducedMotion ? 0 : impAnimFrame);
     };
     skinsBox.append(b);
+  }
+  const triggerLobbyEmote = (emote = 'perk') => {
+    audio.unlock();
+    audio.playSelect();
+    if (emote === 'taunt') {
+      hudMascot.setState('perk');
+      speakImp('lobby');
+    } else if (emote === 'victory') {
+      hudMascot.setState('victory');
+      speakImp('victory');
+    } else if (emote === 'takeoff') {
+      hudMascot.setState('takeoff');
+      speakImp('clear');
+    } else {
+      hudMascot.setState('perk');
+      speakImp('attack');
+    }
+    backdrop.triggerPulse(getSkinSpec(skin).accent, 0.55);
+  };
+  if ($('impShowcaseFrame')) {
+    $('impShowcaseFrame').onclick = () => triggerLobbyEmote('taunt');
+  }
+  if ($('impEmotes')) {
+    $('impEmotes').querySelectorAll('button[data-emote]').forEach((btn) => {
+      btn.onclick = () => triggerLobbyEmote(btn.dataset.emote);
+    });
   }
   document.body.dataset.skin = skin;
   backdrop.setSkin(skin);
@@ -660,11 +826,18 @@ function processServerEvents(d) {
       }
       hudMascot.setState(ev.lines >= 2 ? 'perk' : 'airborne', ev.id);
       impReactionUntil = Date.now() + 900;
-      if (ev.lines >= 2) appendFeed(`${nameOf(ev.fromId)} cleared ${ev.lines} lines (Combo x${ev.combo || 1})`);
+      if (ev.lines >= 2) {
+        speakImp('clear');
+        appendFeed(`${nameOf(ev.fromId)} cleared ${ev.lines} lines (Combo x${ev.combo || 1})`);
+      }
     } else if (ev.type === 'attack_sent') {
       spawnAttackArc(ev.fromId, ev.toId, '#ff4655', `+${ev.rows} ROWS`);
       appendFeed(`${nameOf(ev.fromId)} sent ${ev.rows} garbage rows -> ${nameOf(ev.toId)}`);
-      if (ev.toId === session?.id) backdrop.triggerPulse('#ff2e4c', 0.9);
+      if (ev.fromId === session?.id) speakImp('attack');
+      if (ev.toId === session?.id) {
+        backdrop.triggerPulse('#ff2e4c', 0.9);
+        speakImp('damage');
+      }
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('attack');
         activeRenderer.setImpState('damage', ev.id);
@@ -674,7 +847,10 @@ function processServerEvents(d) {
     } else if (ev.type === 'attack_shielded' || ev.type === 'perk_shielded') {
       spawnAttackArc(ev.fromId, ev.toId, '#00d9ff', 'SHIELD BLOCKED');
       appendFeed(`${nameOf(ev.toId)} BLOCKED ${ev.perk || 'attack'} with Fortress Shield!`);
-      if (ev.toId === session?.id) backdrop.triggerPulse('#00d9ff', 0.7);
+      if (ev.toId === session?.id) {
+        backdrop.triggerPulse('#00d9ff', 0.7);
+        speakImp('shield');
+      }
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('shield');
         activeRenderer.setImpState('perk', ev.id);
@@ -682,11 +858,13 @@ function processServerEvents(d) {
     } else if (ev.type === 'attack_reflected' || ev.type === 'perk_reflected') {
       spawnAttackArc(ev.fromId, ev.toId, '#a067ff', 'REFLECTED!');
       appendFeed(`${nameOf(ev.fromId)} REFLECTED ${ev.perk || 'attack'} back at ${nameOf(ev.toId)}!`);
+      if (ev.fromId === session?.id) speakImp('shield');
       if (ev.toId === session?.id && activeRenderer) activeRenderer.triggerImpact('reflect');
     } else if (ev.type === 'perk_hit') {
       const meta = PERK_META[ev.perk];
       spawnAttackArc(ev.fromId, ev.toId, '#eab846', (meta?.name || ev.perk).toUpperCase());
       appendFeed(`${nameOf(ev.fromId)} hit ${nameOf(ev.toId)} with ${meta?.name || ev.perk}`);
+      if (ev.fromId === session?.id) speakImp('attack');
       if (ev.toId === session?.id || ev.fromId === session?.id) backdrop.triggerPulse('#eab846', 0.85);
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('attack');
@@ -1450,8 +1628,10 @@ function wireEvents() {
     if (match) {
       e.preventDefault();
       const mv = match[0];
-      if (mv === 'drop') audio.playDrop();
-      else audio.playMove();
+      if (mv === 'drop') {
+        audio.playDrop();
+        impDropStomp = 1.0;
+      } else audio.playMove();
       act('move', { action: mv });
     }
   });
@@ -1510,6 +1690,7 @@ const gamepadCtrl = createGamepadController({
     if (['left', 'right', 'rotate', 'rotate_ccw', 'down', 'drop', 'hold'].includes(action)) {
       if (action === 'drop') {
         audio.playDrop();
+        impDropStomp = 1.0;
         triggerRumble(0.32, 55, 0.12);
       } else {
         audio.playMove();

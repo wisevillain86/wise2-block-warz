@@ -285,6 +285,57 @@ button.gold-btn {
   justify-content: center;
   position: relative;
   overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.2s ease;
+}
+
+.imp-stage-frame:hover {
+  transform: scale(1.025);
+  box-shadow: 0 0 34px var(--accent-glow), inset 0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+.imp-bubble {
+  position: relative;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(16, 25, 38, 0.96), rgba(8, 13, 22, 0.98));
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 16px var(--accent-soft);
+  color: #f3f9ff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-align: center;
+  animation: impBubblePop 0.24s ease-out;
+}
+
+.imp-bubble.compact {
+  font-size: 10px;
+  padding: 4px 8px;
+  margin-bottom: 2px;
+}
+
+@keyframes impBubblePop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.92); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.imp-emote-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.imp-emote-row button {
+  padding: 5px 9px;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  border-radius: 999px;
+  background: rgba(14, 22, 34, 0.88);
+  border-color: var(--accent-soft);
 }
 
 .imp-stage-frame img,

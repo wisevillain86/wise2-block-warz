@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
   <link rel="icon" href="/assets/ui/shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/online/ui.css?v=11.4">
+  <link rel="stylesheet" href="/online/ui.css?v=11.5">
 </head>
 <body data-skin="obsidian">
   <canvas id="bwBackdropCanvas" aria-hidden="true"></canvas>
@@ -40,10 +40,17 @@
     <section id="lobby" class="lobby-grid">
       <div class="card imp-showcase">
         <h2>Approved IMP Unit</h2>
-        <div class="imp-stage-frame">
+        <div id="impLobbyBubble" class="imp-bubble">Impin' ain't easy... watch this.</div>
+        <div class="imp-stage-frame" id="impShowcaseFrame" title="Click your IMP to hype / emote!">
           <canvas id="impShowcaseCanvas" width="384" height="384" aria-label="WISE² IMP Showcase"></canvas>
         </div>
         <div id="impShowcaseLabel" style="font-size:12px;letter-spacing:2px;color:#00d9ff;font-weight:700">IMP // OBSIDIAN FORGED</div>
+        <div id="impEmotes" class="imp-emote-row">
+          <button type="button" data-emote="perk">⚡ Hype</button>
+          <button type="button" data-emote="takeoff">🚀 Launch</button>
+          <button type="button" data-emote="victory">🏆 Flex</button>
+          <button type="button" data-emote="taunt">💬 Talk</button>
+        </div>
         <div id="skins" class="skin-grid"></div>
       </div>
 
@@ -129,6 +136,7 @@
         <aside class="side-rail">
           <div class="mini-box imp-live-card">
             <h4>IMP Unit</h4>
+            <div id="impHudBubble" class="imp-bubble compact" hidden></div>
             <canvas id="mainImpCanvas" width="256" height="256" aria-label="Player IMP Unit"></canvas>
             <div class="energy-meter"><div id="energyFill" class="energy-fill"></div></div>
             <div id="energyMiniVal" style="font-size:11px;color:#00d9ff;margin-top:4px;font-weight:700">0 EN</div>
@@ -305,6 +313,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs?v=11.4"></script>
+  <script type="module" src="/online/client.mjs?v=11.5"></script>
 </body>
 </html>
