@@ -65,8 +65,8 @@ html, body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
+  gap: 8px;
+  padding: 6px 14px;
   background: linear-gradient(105deg, rgba(7, 10, 16, 0.92), rgba(20, 32, 48, 0.90) 50%, rgba(7, 10, 16, 0.92));
   border-bottom: 2px solid var(--accent-soft);
   box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55), inset 0 -1px 0 var(--accent-glow);
@@ -79,11 +79,11 @@ html, body {
 .brand-wrap {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .wordmark {
-  height: 44px;
+  height: 34px;
   width: auto;
   display: block;
   filter: drop-shadow(0 0 12px rgba(0, 217, 255, 0.35));
@@ -92,17 +92,22 @@ html, body {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
+}
+
+.nav-actions button {
+  padding: 5px 10px;
+  font-size: 12px;
 }
 
 .pill-badge {
   background: rgba(15, 23, 34, 0.9);
   border: 1px solid rgba(191, 200, 212, 0.3);
   border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  letter-spacing: 0.6px;
+  padding: 4px 10px;
+  font-size: 11px;
+  letter-spacing: 0.5px;
   color: var(--titanium);
   display: inline-flex;
   align-items: center;
@@ -158,9 +163,9 @@ button.gold-btn {
 }
 
 .shell {
-  max-width: 1380px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 14px 16px 28px;
+  padding: 8px 14px 12px;
   position: relative;
   z-index: 10;
 }
@@ -168,8 +173,8 @@ button.gold-btn {
 /* Lobby Card Grid */
 .lobby-grid {
   display: grid;
-  grid-template-columns: minmax(280px, 370px) 1fr;
-  gap: 18px;
+  grid-template-columns: minmax(245px, 315px) 1fr;
+  gap: 14px;
   align-items: start;
 }
 
@@ -179,36 +184,36 @@ button.gold-btn {
   border: 1px solid rgba(150, 188, 214, 0.34);
   border-top: 2px solid var(--accent);
   border-radius: 10px;
-  padding: 16px;
+  padding: 12px 14px;
   box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .card h2, .card h3 {
-  margin: 0 0 12px;
-  font-size: 15px;
+  margin: 0 0 8px;
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 2.2px;
+  letter-spacing: 2px;
   color: var(--accent);
   text-shadow: 0 0 14px var(--accent-soft);
   border-bottom: 1px solid var(--accent-soft);
-  padding-bottom: 8px;
+  padding-bottom: 6px;
 }
 
 .stage-preview-card {
   position: relative;
-  margin-top: 14px;
+  margin-top: 10px;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--accent-soft);
   background-color: #090d16;
   background-size: cover;
   background-position: center;
-  min-height: 158px;
+  min-height: 118px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 14px;
-  box-shadow: inset 0 -64px 72px rgba(5, 8, 14, 0.92), 0 8px 24px rgba(0, 0, 0, 0.5);
+  padding: 10px 12px;
+  box-shadow: inset 0 -54px 64px rgba(5, 8, 14, 0.92), 0 8px 24px rgba(0, 0, 0, 0.5);
   transition: background-image 0.35s ease, border-color 0.25s ease;
 }
 
@@ -274,8 +279,8 @@ button.gold-btn {
 }
 
 .imp-stage-frame {
-  width: 214px;
-  height: 214px;
+  width: 174px;
+  height: 174px;
   border-radius: 12px;
   background: radial-gradient(circle at 50% 42%, var(--accent-soft), rgba(7, 10, 16, 0.92) 72%);
   border: 1px solid var(--accent-glow);
@@ -340,8 +345,8 @@ button.gold-btn {
 
 .imp-stage-frame img,
 .imp-stage-frame canvas {
-  width: 204px;
-  height: 204px;
+  width: 168px;
+  height: 168px;
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.65));
@@ -350,24 +355,24 @@ button.gold-btn {
 .skin-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
   width: 100%;
 }
 
 .skin-btn {
-  padding: 6px;
+  padding: 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10px;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
 }
 
 .skin-btn img {
-  width: 58px;
-  height: 58px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
 }
 
@@ -417,9 +422,9 @@ button.gold-btn {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 14px;
-  margin-bottom: 12px;
+  gap: 8px;
+  padding: 6px 12px;
+  margin-bottom: 8px;
   background: rgba(14, 20, 29, 0.92);
   border: 1px solid rgba(0, 217, 255, 0.25);
   border-radius: 8px;
@@ -428,15 +433,15 @@ button.gold-btn {
 #status {
   color: #9aefff;
   font-weight: 700;
-  letter-spacing: 0.8px;
-  font-size: 14px;
+  letter-spacing: 0.6px;
+  font-size: 13px;
 }
 
-/* Arena Match Layout */
+/* Arena Match Layout — Zero-Scroll Single-Viewport Arcade Fit */
 .match-layout {
   display: grid;
-  grid-template-columns: 220px minmax(340px, 500px) 1fr;
-  gap: 14px;
+  grid-template-columns: minmax(150px, 188px) minmax(260px, auto) minmax(150px, 1fr);
+  gap: 10px;
   align-items: start;
   position: relative;
 }
@@ -444,28 +449,28 @@ button.gold-btn {
 .side-rail {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .mini-box {
   background: linear-gradient(150deg, #1b2532, #0b0f15);
   border: 1px solid rgba(130, 165, 190, 0.3);
   border-radius: 8px;
-  padding: 10px;
+  padding: 7px 8px;
   text-align: center;
 }
 
 .mini-box h4 {
-  margin: 0 0 6px;
-  font-size: 11px;
-  letter-spacing: 1.6px;
+  margin: 0 0 4px;
+  font-size: 10px;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
   color: var(--titanium-dim);
 }
 
 .piece-canvas {
-  width: 96px;
-  height: 64px;
+  width: 82px;
+  height: 50px;
   background: #070b12;
   border: 1px solid rgba(0, 217, 255, 0.2);
   border-radius: 6px;
@@ -477,13 +482,13 @@ button.gold-btn {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
 }
 
 .imp-live-card img,
 .imp-live-card canvas {
-  width: 132px;
-  height: 132px;
+  width: 102px;
+  height: 102px;
   object-fit: contain;
   display: block;
 }
@@ -583,7 +588,10 @@ button.gold-btn {
 
 .board-canvas-wrap {
   position: relative;
-  width: 100%;
+  height: clamp(320px, calc(100dvh - 235px), 620px);
+  width: auto;
+  max-width: 100%;
+  margin: 0 auto;
   aspect-ratio: 1 / 1.32;
   background-color: rgba(6, 10, 17, 0.55);
   background-size: cover;
@@ -595,8 +603,10 @@ button.gold-btn {
 }
 
 .board-canvas-wrap.mode-2d {
+  height: clamp(320px, calc(100dvh - 235px), 620px);
+  width: auto;
   aspect-ratio: 1 / 2;
-  max-width: 340px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
@@ -655,8 +665,8 @@ button.gold-btn {
 
 /* Arsenal Bar */
 .arsenal-bar {
-  margin-top: 12px;
-  padding: 12px;
+  margin-top: 8px;
+  padding: 8px 10px;
   background: linear-gradient(155deg, #192231, #0a0e16);
   border: 1px solid rgba(160, 103, 255, 0.42);
   border-radius: 10px;
@@ -667,21 +677,22 @@ button.gold-btn {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .perk-list {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .perk-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
+  gap: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
   border-color: rgba(160, 103, 255, 0.65);
   background: linear-gradient(145deg, #263147, #111622);
   text-align: left;
@@ -713,11 +724,11 @@ button.gold-btn {
 
 /* Battle Feed & Attack Arc SVG Overlay */
 .battle-feed {
-  max-height: 130px;
+  max-height: 78px;
   overflow-y: auto;
-  font-size: 12px;
+  font-size: 11px;
   text-align: left;
-  padding: 8px;
+  padding: 6px;
   background: rgba(6, 9, 14, 0.88);
   border: 1px solid rgba(120, 150, 175, 0.22);
   border-radius: 6px;
@@ -866,12 +877,15 @@ body.reduced-motion *::after {
   transition: none !important;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 740px) {
   .lobby-grid { grid-template-columns: 1fr; }
   .match-layout { grid-template-columns: 1fr; }
   .side-rail { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .side-rail .mini-box { flex: 1 1 110px; }
-  .imp-live-card img { width: 76px; height: 76px; }
+  .imp-live-card img, .imp-live-card canvas { width: 72px; height: 72px; }
+  .board-canvas-wrap, .board-canvas-wrap.mode-2d {
+    height: clamp(280px, calc(100dvh - 300px), 460px);
+  }
 }
 
 @media (max-width: 720px) {
