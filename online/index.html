@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
   <link rel="icon" href="/assets/ui/shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/online/ui.css?v=11.1">
+  <link rel="stylesheet" href="/online/ui.css?v=11.4">
 </head>
-<body>
+<body data-skin="obsidian">
+  <canvas id="bwBackdropCanvas" aria-hidden="true"></canvas>
   <header class="topbar">
     <div class="brand-wrap">
       <img class="wordmark" src="/assets/ui/wordmark_forged.png" onerror="this.src='/assets/ui/wordmark.svg'" alt="WISE² BLOCK WARZ OBSIDIAN FORGED">
@@ -96,6 +97,15 @@
         <div class="action-row">
           <input id="code" placeholder="6-char Room Code" maxlength="6" style="width:180px;text-transform:uppercase">
           <button id="join" type="button">Join Room</button>
+        </div>
+
+        <div id="stagePreviewCard" class="stage-preview-card">
+          <div class="stage-preview-meta">
+            <div class="stage-preview-kicker">SELECTED BATTLE ARENA</div>
+            <div id="stagePreviewTitle" class="stage-preview-title">Forge Reactor</div>
+            <div id="stagePreviewDesc" class="stage-preview-desc">Molten obsidian forging hall — surging reactor heat and plasma conduits.</div>
+          </div>
+          <div id="stagePills" class="stage-pills"></div>
         </div>
       </div>
     </section>
@@ -295,6 +305,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs?v=11.3"></script>
+  <script type="module" src="/online/client.mjs?v=11.4"></script>
 </body>
 </html>

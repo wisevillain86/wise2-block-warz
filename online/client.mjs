@@ -5,6 +5,7 @@ import { PERK_META } from './arsenal.mjs';
 import { ImpPresentation } from './imp-presentation.mjs';
 import { IMP_SKIN_MATERIALS, RIG_CLIPS, ASSET_VER } from './imp-rig.mjs';
 import { createGamepadController, XBOX_CONTROLS_LEGEND } from './gamepad.mjs';
+import { createBackdropEngine, STAGE_THEMES } from './backdrop.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
@@ -31,6 +32,7 @@ const DEFAULT_KEYS = {
 };
 
 const audio = createAudioEngine();
+const backdrop = createBackdropEngine($('bwBackdropCanvas'));
 
 // Persisted user preferences
 let settings = {
@@ -172,6 +174,7 @@ addEventListener('keydown', unlockOnce, { passive: true });
 
 function applyBodyPrefs() {
   document.body.classList.toggle('reduced-motion', settings.reducedMotion);
+  backdrop.setReducedMotion(settings.reducedMotion);
   if (activeRenderer) {
     activeRenderer.setOptions({
       reducedMotion: settings.reducedMotion,
@@ -185,18 +188,20 @@ function applyBodyPrefs() {
 function applyArenaBackdrop(stageKey) {
   const isMob = window.innerWidth <= 720;
   if (!stageKey || !STAGES[stageKey]) {
+    backdrop.setStage('lobby');
     document.body.style.backgroundImage =
-      "linear-gradient(180deg, rgba(6, 9, 14, 0.72), rgba(7, 10, 15, 0.86)), url('/assets/ui/hero_lobby_bg.jpg')";
+      "radial-gradient(ellipse at 50% 25%, rgba(6, 12, 22, 0.24), rgba(5, 8, 14, 0.68) 78%), url('/assets/ui/hero_lobby_bg.jpg')";
     const wrap = $('mainCanvasWrap');
     if (wrap) wrap.style.backgroundImage = '';
     return;
   }
   const meta = STAGES[stageKey];
   const url = isMob ? meta.bgMobile : meta.bgDesktop;
-  document.body.style.backgroundImage = `linear-gradient(180deg, rgba(6, 9, 14, 0.62), rgba(7, 10, 15, 0.78)), url('${url}')`;
+  backdrop.setStage(stageKey);
+  document.body.style.backgroundImage = `radial-gradient(ellipse at 50% 30%, rgba(6, 12, 22, 0.18), rgba(4, 7, 13, 0.56) 80%), url('${url}')`;
   const wrap = $('mainCanvasWrap');
   if (wrap) {
-    wrap.style.backgroundImage = `radial-gradient(circle at 50% 45%, rgba(6, 10, 17, 0.25), rgba(6, 10, 17, 0.55)), url('${url}')`;
+    wrap.style.backgroundImage = `radial-gradient(circle at 50% 45%, rgba(6, 10, 17, 0.12), rgba(6, 10, 17, 0.42)), url('${url}')`;
   }
 }
 
@@ -318,6 +323,9 @@ function initLobbyControls() {
     b.onclick = () => {
       skin = s;
       localStorage.setItem('bw-skin', s);
+      document.body.dataset.skin = s;
+      backdrop.setSkin(s);
+      backdrop.triggerPulse(null, 0.45);
       audio.playSelect();
       ensureRigAtlas(s);
       hudMascot.setState('perk');
@@ -327,13 +335,16 @@ function initLobbyControls() {
     };
     skinsBox.append(b);
   }
+  document.body.dataset.skin = skin;
+  backdrop.setSkin(skin);
   ensureRigAtlas(skin);
   $('impShowcaseLabel').textContent = `IMP // ${getSkinSpec(skin).label}`;
   drawImpCanvas($('impShowcaseCanvas'), skin, 0);
 
-  // Populate 6 arena stage options
+  // Populate 6 arena stage options + live lobby stage preview & pills
   const stageSel = $('stageSelect');
   const lobbyStageSel = $('lobbyStage');
+  const stagePills = $('stagePills');
   for (const sel of [stageSel, lobbyStageSel]) {
     sel.replaceChildren();
     for (const [key, meta] of Object.entries(STAGES)) {
@@ -343,6 +354,43 @@ function initLobbyControls() {
       sel.append(opt);
     }
   }
+  function syncLobbyStagePreview(key) {
+    const meta = STAGES[key] || STAGES.forge;
+    const theme = STAGE_THEMES[key] || STAGE_THEMES.forge;
+    const card = $('stagePreviewCard');
+    if (card) {
+      card.style.backgroundImage = `linear-gradient(180deg, rgba(6, 10, 18, 0.12), rgba(5, 8, 14, 0.86)), url('${meta.bgDesktop}')`;
+    }
+    if ($('stagePreviewTitle')) $('stagePreviewTitle').textContent = meta.name;
+    if ($('stagePreviewDesc')) $('stagePreviewDesc').textContent = theme.tagline;
+    if (stagePills) {
+      stagePills.querySelectorAll('button').forEach((btn) => btn.classList.toggle('active', btn.dataset.stage === key));
+    }
+    if (!session) applyArenaBackdrop(key);
+  }
+  if (stagePills) {
+    stagePills.replaceChildren();
+    for (const [key, meta] of Object.entries(STAGES)) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'stage-pill';
+      pill.dataset.stage = key;
+      pill.textContent = meta.name;
+      pill.onclick = () => {
+        stageSel.value = key;
+        audio.playSelect();
+        backdrop.triggerPulse(STAGE_THEMES[key]?.primary, 0.55);
+        syncLobbyStagePreview(key);
+      };
+      stagePills.append(pill);
+    }
+  }
+  stageSel.onchange = () => {
+    audio.playSelect();
+    backdrop.triggerPulse(STAGE_THEMES[stageSel.value]?.primary, 0.55);
+    syncLobbyStagePreview(stageSel.value);
+  };
+  syncLobbyStagePreview(stageSel.value || 'forge');
   lobbyStageSel.onchange = async () => {
     if (!session) return;
     try {
@@ -379,6 +427,7 @@ function disposeRenderer() {
     activeRenderer = null;
     activeRendererCanvas = null;
   }
+  backdrop.setStaticMode(false);
 }
 
 async function enter(op, extra = {}) {
@@ -604,6 +653,7 @@ function processServerEvents(d) {
     audio.handleGameEvent(ev, session?.id);
 
     if (ev.type === 'line_clear' && ev.fromId === session?.id) {
+      backdrop.triggerPulse(ev.lines >= 4 ? '#eab846' : null, ev.lines >= 2 ? 0.85 : 0.45);
       if (activeRenderer) {
         activeRenderer.triggerLineClear(ev.lines, ev.rows || []);
         activeRenderer.setImpState(ev.lines >= 2 ? 'perk' : 'takeoff', ev.id);
@@ -614,6 +664,7 @@ function processServerEvents(d) {
     } else if (ev.type === 'attack_sent') {
       spawnAttackArc(ev.fromId, ev.toId, '#ff4655', `+${ev.rows} ROWS`);
       appendFeed(`${nameOf(ev.fromId)} sent ${ev.rows} garbage rows -> ${nameOf(ev.toId)}`);
+      if (ev.toId === session?.id) backdrop.triggerPulse('#ff2e4c', 0.9);
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('attack');
         activeRenderer.setImpState('damage', ev.id);
@@ -623,6 +674,7 @@ function processServerEvents(d) {
     } else if (ev.type === 'attack_shielded' || ev.type === 'perk_shielded') {
       spawnAttackArc(ev.fromId, ev.toId, '#00d9ff', 'SHIELD BLOCKED');
       appendFeed(`${nameOf(ev.toId)} BLOCKED ${ev.perk || 'attack'} with Fortress Shield!`);
+      if (ev.toId === session?.id) backdrop.triggerPulse('#00d9ff', 0.7);
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('shield');
         activeRenderer.setImpState('perk', ev.id);
@@ -635,6 +687,7 @@ function processServerEvents(d) {
       const meta = PERK_META[ev.perk];
       spawnAttackArc(ev.fromId, ev.toId, '#eab846', (meta?.name || ev.perk).toUpperCase());
       appendFeed(`${nameOf(ev.fromId)} hit ${nameOf(ev.toId)} with ${meta?.name || ev.perk}`);
+      if (ev.toId === session?.id || ev.fromId === session?.id) backdrop.triggerPulse('#eab846', 0.85);
       if (ev.toId === session?.id && activeRenderer) {
         activeRenderer.triggerImpact('attack');
         activeRenderer.setImpState('damage', ev.id);
@@ -849,6 +902,7 @@ function render(d) {
       glCanvas.height = 740;
       wrap.replaceChildren(glCanvas);
       applyArenaBackdrop(d.stage);
+      backdrop.setStaticMode(true);
       createRenderer(glCanvas, {
         stage: d.stage,
         skin: effectiveSkin,

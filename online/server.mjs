@@ -1011,7 +1011,7 @@ const server = http.createServer(async (req, res) => {
 
     // Static asset serving with strict allowlist + path traversal defense
     const staticOk =
-      /^\/(?:$|online\/(?:index\.html|progression\.mjs|arsenal\.mjs|renderer\.mjs|audio\.mjs|client\.mjs|gamepad\.mjs|ui\.css|imp-presentation\.mjs|imp-motion\.mjs|imp-rig\.mjs)$|assets\/|vendor\/babylon\.mjs(?:\.LEGAL\.txt)?$)/.test(
+      /^\/(?:$|online\/(?:index\.html|progression\.mjs|arsenal\.mjs|renderer\.mjs|audio\.mjs|client\.mjs|gamepad\.mjs|backdrop\.mjs|ui\.css|imp-presentation\.mjs|imp-motion\.mjs|imp-rig\.mjs)$|assets\/|vendor\/babylon\.mjs(?:\.LEGAL\.txt)?$)/.test(
         u.pathname
       );
     if (!staticOk) return send(req, res, 404, { error: 'Not found' });

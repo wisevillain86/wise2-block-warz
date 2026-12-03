@@ -12,8 +12,18 @@
   --gold: #eab846;
   --emerald: #27d88a;
   --violet: #a067ff;
+  --accent: #00d9ff;
+  --accent-soft: rgba(0, 217, 255, 0.24);
+  --accent-glow: rgba(0, 217, 255, 0.45);
   --radius: 8px;
 }
+
+body[data-skin="obsidian"] { --accent: #00d9ff; --accent-soft: rgba(0, 217, 255, 0.24); --accent-glow: rgba(0, 217, 255, 0.48); }
+body[data-skin="ivory"]    { --accent: #e8eef7; --accent-soft: rgba(232, 238, 247, 0.24); --accent-glow: rgba(232, 238, 247, 0.46); }
+body[data-skin="crimson"]  { --accent: #ff2e4c; --accent-soft: rgba(255, 46, 76, 0.28); --accent-glow: rgba(255, 46, 76, 0.52); }
+body[data-skin="cobalt"]   { --accent: #3b82ff; --accent-soft: rgba(59, 130, 255, 0.28); --accent-glow: rgba(59, 130, 255, 0.52); }
+body[data-skin="phantom"]  { --accent: #b366ff; --accent-soft: rgba(179, 102, 255, 0.28); --accent-glow: rgba(179, 102, 255, 0.52); }
+body[data-skin="emerald"]  { --accent: #27e894; --accent-soft: rgba(39, 232, 148, 0.26); --accent-glow: rgba(39, 232, 148, 0.50); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -22,9 +32,9 @@ html, body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background-color: #090b0f;
+  background-color: #060910;
   background-image:
-    linear-gradient(180deg, rgba(6, 9, 14, 0.72), rgba(7, 10, 15, 0.86)),
+    radial-gradient(ellipse at 50% 25%, rgba(6, 12, 22, 0.24), rgba(5, 8, 14, 0.68) 78%),
     url('/assets/ui/hero_lobby_bg.jpg');
   background-size: cover;
   background-position: center;
@@ -32,7 +42,16 @@ html, body {
   color: #eef5ff;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   -webkit-tap-highlight-color: transparent;
-  transition: background-image 0.35s ease;
+  transition: background-image 0.45s ease;
+}
+
+#bwBackdropCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
 }
 
 .wordmark {
@@ -48,8 +67,9 @@ html, body {
   justify-content: space-between;
   gap: 12px;
   padding: 10px 18px;
-  background: linear-gradient(105deg, #070a0f, #172331 50%, #070a0f);
-  border-bottom: 1px solid rgba(0, 217, 255, 0.28);
+  background: linear-gradient(105deg, rgba(7, 10, 16, 0.92), rgba(20, 32, 48, 0.90) 50%, rgba(7, 10, 16, 0.92));
+  border-bottom: 2px solid var(--accent-soft);
+  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.55), inset 0 -1px 0 var(--accent-glow);
   position: sticky;
   top: 0;
   z-index: 40;
@@ -141,6 +161,8 @@ button.gold-btn {
   max-width: 1380px;
   margin: 0 auto;
   padding: 14px 16px 28px;
+  position: relative;
+  z-index: 10;
 }
 
 /* Lobby Card Grid */
@@ -152,21 +174,96 @@ button.gold-btn {
 }
 
 .card {
-  background: linear-gradient(155deg, rgba(28, 37, 50, 0.94), rgba(10, 13, 19, 0.96));
-  border: 1px solid rgba(130, 165, 190, 0.3);
+  position: relative;
+  background: linear-gradient(155deg, rgba(20, 28, 42, 0.86), rgba(8, 12, 20, 0.92));
+  border: 1px solid rgba(150, 188, 214, 0.34);
+  border-top: 2px solid var(--accent);
   border-radius: 10px;
   padding: 16px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .card h2, .card h3 {
   margin: 0 0 12px;
   font-size: 15px;
   text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--cyan);
-  border-bottom: 1px solid rgba(0, 217, 255, 0.18);
+  letter-spacing: 2.2px;
+  color: var(--accent);
+  text-shadow: 0 0 14px var(--accent-soft);
+  border-bottom: 1px solid var(--accent-soft);
   padding-bottom: 8px;
+}
+
+.stage-preview-card {
+  position: relative;
+  margin-top: 14px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--accent-soft);
+  background-color: #090d16;
+  background-size: cover;
+  background-position: center;
+  min-height: 158px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 14px;
+  box-shadow: inset 0 -64px 72px rgba(5, 8, 14, 0.92), 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: background-image 0.35s ease, border-color 0.25s ease;
+}
+
+.stage-preview-meta {
+  position: relative;
+  z-index: 2;
+}
+
+.stage-preview-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.stage-preview-title {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.85);
+}
+
+.stage-preview-desc {
+  font-size: 12px;
+  color: #c2d4e8;
+  margin-top: 2px;
+}
+
+.stage-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.stage-pill {
+  padding: 5px 10px;
+  font-size: 11px;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  border-radius: 999px;
+  background: rgba(10, 15, 24, 0.82);
+  border: 1px solid rgba(160, 192, 220, 0.35);
+}
+
+.stage-pill.active {
+  border-color: var(--accent);
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent-soft), rgba(10, 15, 24, 0.9));
+  box-shadow: 0 0 14px var(--accent-soft);
 }
 
 .imp-showcase {
@@ -177,11 +274,12 @@ button.gold-btn {
 }
 
 .imp-stage-frame {
-  width: 210px;
-  height: 210px;
+  width: 214px;
+  height: 214px;
   border-radius: 12px;
-  background: radial-gradient(circle at 50% 42%, rgba(0, 217, 255, 0.2), rgba(9, 11, 15, 0.95) 70%);
-  border: 1px solid rgba(0, 217, 255, 0.35);
+  background: radial-gradient(circle at 50% 42%, var(--accent-soft), rgba(7, 10, 16, 0.92) 72%);
+  border: 1px solid var(--accent-glow);
+  box-shadow: 0 0 26px var(--accent-soft), inset 0 0 24px rgba(0, 0, 0, 0.65);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -397,8 +495,8 @@ button.gold-btn {
 }
 
 .panel.mine {
-  border: 2px solid var(--cyan);
-  box-shadow: 0 0 34px rgba(0, 217, 255, 0.24);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 38px var(--accent-soft), 0 12px 34px rgba(0, 0, 0, 0.65);
 }
 
 .panel.danger {
