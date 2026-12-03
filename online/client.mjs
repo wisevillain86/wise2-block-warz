@@ -1101,6 +1101,7 @@ function renderSettingsModal() {
   $('optMaster').value = Math.round(ap.master * 100);
   $('optSfx').value = Math.round(ap.sfx * 100);
   $('optMusic').value = Math.round(ap.music * 100);
+  if ($('optTrack')) $('optTrack').value = ap.track || 'playlist';
   $('optReduced').checked = settings.reducedMotion;
   $('optNoFlash').checked = settings.disableFlashes;
   $('optColorblind').checked = settings.colorblind;
@@ -1225,11 +1226,26 @@ function wireEvents() {
   $('openLeaderboardBtn').onclick = openLeaderboard;
   $('openSettingsBtn').onclick = () => { openModal('settingsModal'); renderSettingsModal(); };
   $('openAccountBtn').onclick = () => openModal('accountModal');
+  const syncTrackBtn = () => {
+    const btn = $('quickTrackBtn');
+    if (!btn) return;
+    const cur = audio.getCurrentTrack();
+    btn.textContent = cur.id === 'off' ? '♫ Music: OFF' : `♫ ${cur.label} ⏭`;
+  };
+  audio.onTrackChange(syncTrackBtn);
+  syncTrackBtn();
+  if ($('quickTrackBtn')) {
+    $('quickTrackBtn').onclick = () => {
+      audio.nextTrack();
+      syncTrackBtn();
+    };
+  }
   $('quickMuteBtn').onclick = () => {
     audio.unlock();
     const next = !audio.getPrefs().muted;
     audio.setPrefs({ muted: next });
     $('quickMuteBtn').textContent = next ? 'Audio: OFF' : 'Audio: ON';
+    syncTrackBtn();
   };
   $('quickMuteBtn').textContent = audio.getPrefs().muted ? 'Audio: OFF' : 'Audio: ON';
 
@@ -1245,6 +1261,12 @@ function wireEvents() {
   $('optMaster').oninput = (e) => audio.setPrefs({ master: Number(e.target.value) / 100 });
   $('optSfx').oninput = (e) => audio.setPrefs({ sfx: Number(e.target.value) / 100 });
   $('optMusic').oninput = (e) => audio.setPrefs({ music: Number(e.target.value) / 100 });
+  if ($('optTrack')) {
+    $('optTrack').onchange = (e) => {
+      audio.unlock();
+      audio.setPrefs({ track: e.target.value });
+    };
+  }
   $('optReduced').onchange = (e) => { settings.reducedMotion = e.target.checked; saveSettings(); };
   $('optNoFlash').onchange = (e) => { settings.disableFlashes = e.target.checked; saveSettings(); };
   $('optColorblind').onchange = (e) => { settings.colorblind = e.target.checked; saveSettings(); if (latestRoom) render(latestRoom); };

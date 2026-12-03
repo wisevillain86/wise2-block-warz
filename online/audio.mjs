@@ -12,6 +12,12 @@ const WAV_MAP = {
   victory: '/assets/audio/victory.wav',
 };
 
+export const MUSIC_TRACKS = [
+  { id: 'impin_aint_easy', label: "Impin' Ain't Easy", url: '/assets/audio/music/impin_aint_easy.mp3' },
+  { id: 'wise_squared', label: 'Wise Squared', url: '/assets/audio/music/wise_squared.mp3' },
+  { id: 'wise_villain', label: 'Wise Villain', url: '/assets/audio/music/wise_villain.mp3' },
+];
+
 const STORAGE_KEY = 'bw-audio-prefs';
 
 export function createAudioEngine() {
@@ -23,12 +29,20 @@ export function createAudioEngine() {
   let loadingPromise = null;
   let synthTimer = null;
   let synthStep = 0;
+  let bgmEl = null;
+  let playlistIndex = 0;
+  let duckFactor = 1.0;
+  let duckTimer = null;
+  let matchActive = false;
+  let unlocked = false;
+  const trackListeners = new Set();
 
   let prefs = {
     muted: false,
     master: 0.75,
     sfx: 0.9,
-    music: 0.28,
+    music: 0.45,
+    track: 'playlist', // 'playlist' | track.id | 'synth' | 'off'
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -41,7 +55,91 @@ export function createAudioEngine() {
     } catch {}
   }
 
+  function resolveActiveTrack() {
+    if (prefs.track === 'off' || prefs.track === 'synth') return null;
+    if (prefs.track === 'playlist') return MUSIC_TRACKS[playlistIndex % MUSIC_TRACKS.length];
+    return MUSIC_TRACKS.find((t) => t.id === prefs.track) || MUSIC_TRACKS[0];
+  }
+
+  function notifyTrackChange() {
+    const info = getCurrentTrack();
+    for (const fn of trackListeners) {
+      try { fn(info); } catch {}
+    }
+  }
+
+  function syncBgmVolume() {
+    if (!bgmEl) return;
+    const vol = prefs.muted ? 0 : Math.max(0, Math.min(1, prefs.master * prefs.music * duckFactor));
+    bgmEl.volume = vol;
+  }
+
+  function ensureBgmElement() {
+    if (bgmEl || typeof Audio === 'undefined') return bgmEl;
+    bgmEl = new Audio();
+    bgmEl.preload = 'none';
+    bgmEl.addEventListener('ended', () => {
+      if (prefs.track === 'playlist') {
+        playlistIndex = (playlistIndex + 1) % MUSIC_TRACKS.length;
+        syncSoundtrack(true);
+      } else if (resolveActiveTrack()) {
+        bgmEl.currentTime = 0;
+        bgmEl.play().catch(() => {});
+      }
+    });
+    return bgmEl;
+  }
+
+  function syncSoundtrack(forceRestart = false) {
+    const active = resolveActiveTrack();
+    if (!active || prefs.muted || prefs.music <= 0.01) {
+      if (bgmEl && !bgmEl.paused) bgmEl.pause();
+      if (prefs.track === 'synth' && matchActive) {
+        startSynthBed();
+      } else {
+        stopSynthBed();
+      }
+      notifyTrackChange();
+      return;
+    }
+    stopSynthBed();
+    if (!unlocked) {
+      notifyTrackChange();
+      return;
+    }
+    const el = ensureBgmElement();
+    if (!el) return;
+    const desiredPath = active.url;
+    const currentPath = el.dataset?.trackUrl || '';
+    if (currentPath !== desiredPath || forceRestart) {
+      el.dataset.trackUrl = desiredPath;
+      el.src = desiredPath;
+      el.loop = prefs.track !== 'playlist';
+      el.currentTime = 0;
+    } else {
+      el.loop = prefs.track !== 'playlist';
+    }
+    syncBgmVolume();
+    if (el.paused) {
+      el.play().catch(() => {});
+    }
+    notifyTrackChange();
+  }
+
+  function getCurrentTrack() {
+    if (prefs.track === 'off') return { id: 'off', label: 'Music Off', mode: 'off', playing: false };
+    if (prefs.track === 'synth') return { id: 'synth', label: 'Arena Synth Pulse', mode: 'synth', playing: Boolean(synthTimer) };
+    const t = resolveActiveTrack();
+    return {
+      id: t?.id || 'impin_aint_easy',
+      label: t?.label || "Impin' Ain't Easy",
+      mode: prefs.track,
+      playing: Boolean(bgmEl && !bgmEl.paused),
+    };
+  }
+
   function applyGains() {
+    syncBgmVolume();
     if (!ctx || !masterGain) return;
     const now = ctx.currentTime;
     masterGain.gain.setTargetAtTime(prefs.muted ? 0 : prefs.master, now, 0.02);
@@ -120,22 +218,30 @@ export function createAudioEngine() {
   }
 
   function duckMusic(durationSec = 1.5) {
-    if (!ctx || !musicGain || prefs.muted) return;
+    if (prefs.muted) return;
+    duckFactor = 0.35;
+    syncBgmVolume();
+    if (duckTimer) clearTimeout(duckTimer);
+    duckTimer = setTimeout(() => {
+      duckFactor = 1.0;
+      syncBgmVolume();
+      duckTimer = null;
+    }, Math.round(durationSec * 1000));
+    if (!ctx || !musicGain) return;
     const now = ctx.currentTime;
     musicGain.gain.cancelScheduledValues(now);
     musicGain.gain.setTargetAtTime(prefs.music * 0.35, now, 0.04);
     musicGain.gain.setTargetAtTime(prefs.music, now + durationSec, 0.25);
   }
 
-  // Subtle original obsidian-forged procedural synth bed during matches (user-controllable, ducked on telegraph)
-  function setMatchAmbience(active) {
-    if (!active) {
-      if (synthTimer) {
-        clearInterval(synthTimer);
-        synthTimer = null;
-      }
-      return;
+  function stopSynthBed() {
+    if (synthTimer) {
+      clearInterval(synthTimer);
+      synthTimer = null;
     }
+  }
+
+  function startSynthBed() {
     if (synthTimer || !ctx) return;
     const scale = [55, 55, 65.41, 73.42, 55, 82.41, 73.42, 61.74]; // dark A-minor forge pulse
     synthTimer = setInterval(() => {
@@ -161,6 +267,18 @@ export function createAudioEngine() {
         osc.stop(now + 0.4);
       } catch {}
     }, 440);
+  }
+
+  // Subtle original obsidian-forged procedural synth bed during matches (fallback when track === 'synth')
+  function setMatchAmbience(active) {
+    matchActive = Boolean(active);
+    if (prefs.track === 'synth') {
+      if (matchActive) startSynthBed();
+      else stopSynthBed();
+    } else {
+      stopSynthBed();
+      if (matchActive) syncSoundtrack(false);
+    }
   }
 
   function playPerkCue(perk, outcome = 'hit') {
@@ -277,7 +395,9 @@ export function createAudioEngine() {
 
   return {
     unlock() {
+      unlocked = true;
       ensureContext();
+      syncSoundtrack(false);
     },
     playSelect() {
       playBuffer('select', { rate: 1.0, gain: 0.7 });
@@ -290,13 +410,34 @@ export function createAudioEngine() {
     },
     handleGameEvent,
     setMatchAmbience,
+    nextTrack() {
+      unlocked = true;
+      ensureContext();
+      if (prefs.track === 'playlist') {
+        playlistIndex = (playlistIndex + 1) % MUSIC_TRACKS.length;
+      } else {
+        const curIdx = MUSIC_TRACKS.findIndex((t) => t.id === prefs.track);
+        const next = MUSIC_TRACKS[(curIdx + 1) % MUSIC_TRACKS.length];
+        prefs.track = next.id;
+        savePrefs();
+      }
+      syncSoundtrack(true);
+      return getCurrentTrack();
+    },
+    getCurrentTrack,
+    onTrackChange(fn) {
+      trackListeners.add(fn);
+      return () => trackListeners.delete(fn);
+    },
     getPrefs() {
       return { ...prefs };
     },
     setPrefs(next = {}) {
+      const trackChanged = next.track !== undefined && next.track !== prefs.track;
       prefs = { ...prefs, ...next };
       savePrefs();
       applyGains();
+      syncSoundtrack(trackChanged);
       return { ...prefs };
     },
     getStatus() {
@@ -304,6 +445,7 @@ export function createAudioEngine() {
         initialized: Boolean(ctx),
         state: ctx?.state || 'locked',
         loadedBuffers: [...buffers.keys()],
+        currentTrack: getCurrentTrack(),
         ...prefs,
       };
     },

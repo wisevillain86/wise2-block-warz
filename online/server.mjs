@@ -46,6 +46,7 @@ const MIME = {
   '.svg': 'image/svg+xml',
   '.glb': 'model/gltf-binary',
   '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
   '.json': 'application/json; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
 };
