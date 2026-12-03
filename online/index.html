@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
   <link rel="icon" href="/assets/ui/shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/online/ui.css?v=11.9">
+  <link rel="stylesheet" href="/online/ui.css?v=12.2">
 </head>
 <body data-skin="obsidian">
   <canvas id="bwBackdropCanvas" aria-hidden="true"></canvas>
@@ -68,6 +68,7 @@
               <option value="duel">1v1 Duel</option>
               <option value="team2">2v2 Crew Battle</option>
               <option value="team3">3v3 Crew Battle</option>
+              <option value="solo">Solo Marathon (Level Up)</option>
             </select>
           </div>
           <div class="field">
@@ -101,8 +102,9 @@
         </div>
 
         <div class="action-row">
-          <button id="create" class="primary" type="button">Create Private Room</button>
-          <button id="soloBtn" type="button">Solo Practice vs Bot</button>
+          <button id="soloMarathonBtn" class="primary" type="button">Solo Marathon (Level Up)</button>
+          <button id="soloBtn" type="button">Practice vs Bot</button>
+          <button id="create" type="button">Create Private Room</button>
           <button id="rankedBtn" class="gold-btn" type="button">Classic Ranked 1v1 Queue</button>
         </div>
 
@@ -186,6 +188,7 @@
           </div>
           <div id="mainCanvasWrap" class="board-canvas-wrap">
             <canvas id="mainBoardCanvas" width="240" height="480"></canvas>
+            <div id="boardCallout" class="board-callout" hidden></div>
           </div>
           <div id="mainFx" class="effect"></div>
         </article>
@@ -342,6 +345,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs?v=12.1"></script>
+  <script type="module" src="/online/client.mjs?v=12.2"></script>
 </body>
 </html>

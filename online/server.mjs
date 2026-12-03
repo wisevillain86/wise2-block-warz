@@ -25,7 +25,11 @@ const ipHits = new Map(); // ip -> number[] timestamps
 
 const SKINS = ['ivory', 'crimson', 'cobalt', 'phantom', 'emerald', 'obsidian'];
 const STAGES = ['forge', 'neon', 'horizon', 'distorted', 'temple', 'championship'];
-const LIMITS = { duel: 2, ffa: 6, team2: 4, team3: 6 };
+const LIMITS = { solo: 1, duel: 2, ffa: 6, team2: 4, team3: 6 };
+const SOLO_GRAV_MS = [800, 700, 610, 525, 445, 375, 310, 255, 210, 175, 145, 120, 100, 85, 72];
+function soloGravityMs(level = 1) {
+  return SOLO_GRAV_MS[Math.min(SOLO_GRAV_MS.length - 1, Math.max(0, (level || 1) - 1))];
+}
 const RULES = ['classic', 'arsenal', 'mayhem'];
 const MATCH_CAP_MS = 8 * 60 * 1000;
 const DISCONNECT_GRACE_MS = 30 * 1000;
@@ -215,6 +219,9 @@ function state(r, viewerId) {
         team: p.team,
         isBot: Boolean(p.isBot),
         botDifficulty: p.isBot ? normBotDifficulty(p.botDifficulty) : null,
+        soloLevel: r.mode === 'solo' ? (p.soloLevel || 1) : null,
+        soloNextLines: r.mode === 'solo' ? 10 - ((p.b?.lines || 0) % 10) : null,
+        soloSpeedMs: r.mode === 'solo' ? soloGravityMs(p.soloLevel || 1) : null,
         authenticated: Boolean(p.authenticated),
         title: prof?.loadout?.title || (p.isBot ? `${BOT_TIERS[normBotDifficulty(p.botDifficulty)].label} BOT` : 'FORGE INITIATE'),
         loadout: prof?.loadout || { rim: 'titanium-standard', trail: 'cyan-spark', title: 'FORGE INITIATE' },
@@ -260,6 +267,7 @@ function startMatch(r) {
   for (const q of r.players) {
     init(q);
     q.b = new Board(seed);
+    q.soloLevel = 1;
     q.last = 0;
     q.lastMotion = 0;
     q.lastTick = r.startedAt;
@@ -275,7 +283,11 @@ function finish(r, forcedTimeout = false) {
   const alive = r.players.filter((p) => p.b && p.b.alive);
   const sides = new Set(alive.map((p) => (r.mode.startsWith('team') ? p.team : p.id)));
 
-  if (!forcedTimeout && sides.size > 1) return;
+  if (r.mode === 'solo') {
+    if (!forcedTimeout && alive.length > 0) return;
+  } else if (!forcedTimeout && sides.size > 1) {
+    return;
+  }
 
   r.phase = 'ended';
   let winningTeam = null;
@@ -428,6 +440,26 @@ function move(r, p, a, now = Date.now()) {
     return;
   }
   if (n > 0) {
+    if (r.mode === 'solo') {
+      const curLvl = p.soloLevel || 1;
+      const basePts = [0, 100, 300, 500, 800][n] || 800;
+      if (curLvl > 1) p.b.score += basePts * (curLvl - 1);
+      const nextLvl = Math.floor(p.b.lines / 10) + 1;
+      if (nextLvl > curLvl) {
+        p.soloLevel = nextLvl;
+        p.b.score += nextLvl * 250;
+        if (nextLvl % 2 === 1) {
+          r.stage = STAGES[Math.floor((nextLvl - 1) / 2) % STAGES.length];
+        }
+        pushEvent(r, {
+          type: 'level_up',
+          fromId: p.id,
+          level: nextLvl,
+          stage: r.stage,
+          speedMs: soloGravityMs(nextLvl),
+        });
+      }
+    }
     pushEvent(r, {
       type: 'line_clear',
       fromId: p.id,
@@ -599,8 +631,9 @@ setInterval(() => {
       flushGarbage(r, p, now);
       if ((p.pendingGarbage?.length || 0) !== prevLen) changed = true;
 
-      // Progressive gravity (doubled under Overload)
-      const effectiveGrav = (p.effects.overload || 0) > now ? Math.max(100, gravMs / 2) : gravMs;
+      // Progressive gravity (level-scaled in Solo Marathon, time-scaled in multiplayer; doubled under Overload)
+      const baseGrav = r.mode === 'solo' ? soloGravityMs(p.soloLevel || 1) : gravMs;
+      const effectiveGrav = (p.effects.overload || 0) > now ? Math.max(70, baseGrav / 2) : baseGrav;
       if (now - (p.lastTick || 0) >= effectiveGrav) {
         p.lastTick = now;
         move(r, p, 'down', now);
@@ -618,11 +651,11 @@ setInterval(() => {
       }
     }
 
-    const timedOut = r.startedAt && now - r.startedAt >= MATCH_CAP_MS;
+    const timedOut = r.mode !== 'solo' && r.startedAt && now - r.startedAt >= MATCH_CAP_MS;
     finish(r, timedOut);
     if (changed) broadcastRoom(r);
   }
-}, 200).unref();
+}, 80).unref();
 
 function createPlayerObj({ name, skin, team, identity, isBot = false }) {
   const p = {
@@ -935,7 +968,11 @@ const server = http.createServer(async (req, res) => {
           botPlayer.botDifficulty = botDiff;
           r.players.push(botPlayer);
         }
-        broadcastRoom(r);
+        if (d.op === 'create' && r.mode === 'solo' && d.autoStart) {
+          startMatch(r);
+        } else {
+          broadcastRoom(r);
+        }
         return send(req, res, 200, {
           ...state(r, p.id),
           id: p.id,
@@ -1056,10 +1093,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (d.op === 'start') {
+        const minPlayers = r.mode === 'solo' ? 1 : 2;
         if (
           p !== getHost(r) ||
           r.phase !== 'lobby' ||
-          r.players.length < 2 ||
+          r.players.length < minPlayers ||
           (r.mode !== 'ffa' && r.players.length !== LIMITS[r.mode])
         ) {
           return send(req, res, 409, { error: 'Host and required players needed' });

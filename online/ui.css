@@ -668,6 +668,44 @@ button.gold-btn {
   display: block;
 }
 
+.board-callout {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  transform: translateX(-50%);
+  z-index: 12;
+  pointer-events: none;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(12, 20, 34, 0.94), rgba(6, 10, 18, 0.96));
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 28px rgba(234, 184, 70, 0.55);
+  color: #ffe89e;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  animation: calloutPop 1.35s ease-out forwards;
+}
+
+@keyframes calloutPop {
+  0%   { opacity: 0; transform: translate(-50%, 14px) scale(0.8); }
+  16%  { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+  75%  { opacity: 1; transform: translate(-50%, -6px) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -22px) scale(0.95); }
+}
+
+.match-layout.solo-mode {
+  grid-template-columns: minmax(150px, 195px) minmax(260px, auto);
+  justify-content: center;
+}
+
+.match-layout.solo-mode .opponents-wrap {
+  display: none;
+}
+
 .panel .effect {
   font-size: 11px;
   color: var(--gold);

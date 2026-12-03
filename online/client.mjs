@@ -947,6 +947,22 @@ function appendFeed(text) {
   while (feed.children.length > 24) feed.lastElementChild.remove();
 }
 
+let boardCalloutTimer = null;
+function showBoardCallout(text, color = '#eab846') {
+  const el = $('boardCallout');
+  if (!el) return;
+  el.textContent = text;
+  el.style.borderColor = color;
+  el.hidden = false;
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  if (boardCalloutTimer) clearTimeout(boardCalloutTimer);
+  boardCalloutTimer = setTimeout(() => {
+    if (el) el.hidden = true;
+  }, 1400);
+}
+
 function processServerEvents(d) {
   if (!Array.isArray(d.events) || !d.events.length) return;
   const nameOf = (id) => d.players.find((p) => p.id === id)?.name || 'IMP';
@@ -955,8 +971,23 @@ function processServerEvents(d) {
     lastEventId = ev.id;
     audio.handleGameEvent(ev, session?.id);
 
-    if (ev.type === 'line_clear' && ev.fromId === session?.id) {
+    if (ev.type === 'level_up' && ev.fromId === session?.id) {
+      showBoardCallout(`LEVEL UP! · LVL ${ev.level}`, '#eab846');
+      speakImp('victory', `LEVEL ${ev.level}! SPEEDING UP!`);
+      triggerImpBurst('#eab846', 1.0);
+      backdrop.triggerPulse('#eab846', 0.95);
+      audio.playSelect();
+      triggerRumble(0.55, 130, 0.35);
+      if (activeRenderer) activeRenderer.setImpState('victory', ev.id);
+      hudMascot.setState('victory', ev.id);
+      impReactionUntil = Date.now() + 1200;
+      appendFeed(`LEVEL UP! Reached Level ${ev.level} (${STAGES[ev.stage]?.name || ev.stage})`);
+    } else if (ev.type === 'line_clear' && ev.fromId === session?.id) {
       backdrop.triggerPulse(ev.lines >= 4 ? '#eab846' : null, ev.lines >= 2 ? 0.85 : 0.45);
+      if (ev.lines >= 4) showBoardCallout('BLOCK WARZ TETRA!', '#eab846');
+      else if (ev.lines === 3) showBoardCallout('TRIPLE CLEAR!', '#00d9ff');
+      else if (ev.lines === 2) showBoardCallout((ev.combo || 1) >= 2 ? `DOUBLE · COMBO x${ev.combo}!` : 'DOUBLE CLEAR!', '#00d9ff');
+      else if ((ev.combo || 0) >= 3) showBoardCallout(`COMBO x${ev.combo}!`, '#a067ff');
       if (activeRenderer) {
         activeRenderer.triggerLineClear(ev.lines, ev.rows || []);
         activeRenderer.setImpState(ev.lines >= 2 ? 'perk' : 'takeoff', ev.id);
@@ -1133,8 +1164,14 @@ function render(d) {
 
   // Room header status & controls
   const stageName = STAGES[d.stage]?.name || d.stage;
+  const soloHud =
+    d.mode === 'solo' && me.soloLevel
+      ? ` · LVL ${me.soloLevel} (${me.soloNextLines} TO NEXT)`
+      : '';
   $('status').textContent =
-    `ROOM ${d.code} · ${d.mode.toUpperCase()} · ${d.rules.toUpperCase()}${d.ranked ? ' [RANKED]' : ''} · ${stageName} · ${d.players.length}P · ${d.phase.toUpperCase()}` +
+    (d.mode === 'solo'
+      ? `SOLO MARATHON · ${d.rules.toUpperCase()} · ${stageName}${soloHud} · ${d.phase.toUpperCase()}`
+      : `ROOM ${d.code} · ${d.mode.toUpperCase()} · ${d.rules.toUpperCase()}${d.ranked ? ' [RANKED]' : ''} · ${stageName} · ${d.players.length}P · ${d.phase.toUpperCase()}`) +
     (d.winner ? ` · WINNER: ${d.winner}` : '');
 
   $('leave').hidden = false;
@@ -1142,19 +1179,23 @@ function render(d) {
   $('rematch').hidden = d.phase !== 'ended' || !isHost;
   $('lobbyTools').hidden = d.phase !== 'lobby';
   $('switchTeamBtn').hidden = !d.mode.startsWith('team') || d.phase !== 'lobby';
-  $('addBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby';
-  if ($('lobbyBotDifficultyWrap')) $('lobbyBotDifficultyWrap').hidden = !isHost || d.ranked || d.phase !== 'lobby';
-  $('removeBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby' || !d.players.some((p) => p.isBot);
+  $('addBotBtn').hidden = !isHost || d.ranked || d.mode === 'solo' || d.phase !== 'lobby';
+  if ($('lobbyBotDifficultyWrap')) $('lobbyBotDifficultyWrap').hidden = !isHost || d.ranked || d.mode === 'solo' || d.phase !== 'lobby';
+  $('removeBotBtn').hidden = !isHost || d.ranked || d.mode === 'solo' || d.phase !== 'lobby' || !d.players.some((p) => p.isBot);
   $('lobbyStageWrap').hidden = !isHost || d.phase !== 'lobby';
   if ($('lobbyStage').value !== d.stage) $('lobbyStage').value = d.stage;
 
   $('controls').hidden = d.phase !== 'playing';
   $('matchLayout').hidden = false;
+  $('matchLayout').classList.toggle('solo-mode', d.mode === 'solo');
 
   // Main player header & side rails
-  const teamLabel = d.mode.startsWith('team') ? ` · Crew ${me.team + 1}` : '';
+  const teamLabel = d.mode.startsWith('team') ? ` · Crew ${me.team + 1}` : d.mode === 'solo' && me.soloLevel ? ` · LVL ${me.soloLevel}` : '';
   $('mainName').textContent = `${me.name}${teamLabel}`;
-  $('mainMeta').textContent = `${me.title || 'FORGE INITIATE'} · ${me.board ? me.board.score + ' PTS · ' + (me.board.lines || 0) + ' LINES' : 'READY'}`;
+  $('mainMeta').textContent =
+    d.mode === 'solo' && me.board
+      ? `LVL ${me.soloLevel || 1} (${me.soloNextLines ?? 10} LEFT) · ${me.board.score} PTS · ${me.board.lines || 0} LINES`
+      : `${me.title || 'FORGE INITIATE'} · ${me.board ? me.board.score + ' PTS · ' + (me.board.lines || 0) + ' LINES' : 'READY'}`;
   $('energyFill').style.width = `${Math.min(100, me.energy || 0)}%`;
   $('energyMiniVal').textContent = `${me.energy || 0} EN`;
 
@@ -1582,6 +1623,9 @@ function wireEvents() {
   }
 
   $('create').onclick = () => enter('create');
+  if ($('soloMarathonBtn')) {
+    $('soloMarathonBtn').onclick = () => enter('create', { mode: 'solo', autoStart: true });
+  }
   $('soloBtn').onclick = () => enter('create', { mode: 'duel', bots: 1, botDifficulty: $('botDifficulty')?.value || 'medium' });
   $('join').onclick = () => enter('join');
   $('rankedBtn').onclick = toggleRankedQueue;
