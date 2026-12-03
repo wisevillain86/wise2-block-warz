@@ -34,13 +34,15 @@ const RATE_LIMIT_WINDOW_MS = 10_000;
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 600);
 const BOT_NAMES = ['IMP-UNIT-01', 'IMP-FORGE-02', 'IMP-COBALT-03', 'IMP-NOVA-04', 'IMP-VEX-05'];
 const BOT_TIERS = {
-  rookie:  { label: 'ROOKIE',    intervalMs: 880, maxRots: 1, noise: 4.5, perkChance: 0.35, lineWeight: 6,  holeWeight: 3,  heightWeight: 0.8, bumpWeight: 0.2 },
-  pro:     { label: 'PRO',       intervalMs: 480, maxRots: 2, noise: 1.4, perkChance: 0.7,  lineWeight: 14, holeWeight: 7,  heightWeight: 1.6, bumpWeight: 0.6 },
-  veteran: { label: 'VETERAN',   intervalMs: 300, maxRots: 4, noise: 0.5, perkChance: 0.9,  lineWeight: 22, holeWeight: 11, heightWeight: 2.2, bumpWeight: 1.1 },
-  boss:    { label: 'WISE BOSS', intervalMs: 185, maxRots: 4, noise: 0.0, perkChance: 1.0,  lineWeight: 32, holeWeight: 15, heightWeight: 2.6, bumpWeight: 1.5 },
+  easy:   { label: 'EASY',   intervalMs: 860, maxRots: 1, noise: 4.5, perkChance: 0.35, lineWeight: 6,  holeWeight: 3,  heightWeight: 0.8, bumpWeight: 0.2 },
+  medium: { label: 'MEDIUM', intervalMs: 440, maxRots: 2, noise: 1.2, perkChance: 0.72, lineWeight: 16, holeWeight: 8,  heightWeight: 1.7, bumpWeight: 0.7 },
+  hard:   { label: 'HARD',   intervalMs: 195, maxRots: 4, noise: 0.0, perkChance: 1.0,  lineWeight: 32, holeWeight: 15, heightWeight: 2.6, bumpWeight: 1.5 },
 };
 function normBotDifficulty(val) {
-  return Object.hasOwn(BOT_TIERS, val) ? val : 'pro';
+  if (val === 'rookie') return 'easy';
+  if (val === 'pro') return 'medium';
+  if (val === 'veteran' || val === 'boss') return 'hard';
+  return Object.hasOwn(BOT_TIERS, val) ? val : 'medium';
 }
 
 const MIME = {
@@ -466,8 +468,8 @@ function stepBot(r, bot, now) {
       const perk = bot.inventory[0];
       const foes = enemies(r, bot);
       const deadAlly = r.players.find((x) => x !== bot && x.team === bot.team && x.b && !x.b.alive);
-      // Wise Boss targets the highest-scoring alive opponent
-      const sortedFoes = bot.botDifficulty === 'boss'
+      // Hard bots target the highest-scoring alive opponent
+      const sortedFoes = normBotDifficulty(bot.botDifficulty) === 'hard'
         ? [...foes].sort((a, b) => (b.b?.score || 0) - (a.b?.score || 0))
         : foes;
       const targetId = perk === 'resurrect' ? deadAlly?.id : sortedFoes[0]?.id;
