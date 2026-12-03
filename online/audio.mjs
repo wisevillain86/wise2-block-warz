@@ -37,15 +37,24 @@ export function createAudioEngine() {
   const trackListeners = new Set();
 
   let prefs = {
+    v: 2,
     muted: false,
-    master: 0.75,
+    master: 0.9,
     sfx: 0.9,
-    music: 0.45,
+    music: 0.8,
     track: 'playlist', // 'playlist' | track.id | 'synth' | 'off'
   };
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-    if (saved) prefs = { ...prefs, ...saved };
+    if (saved) {
+      prefs = { ...prefs, ...saved };
+      if ((saved.v || 1) < 2) {
+        if (prefs.music <= 0.46) prefs.music = 0.8;
+        if (prefs.master <= 0.76) prefs.master = 0.9;
+        prefs.v = 2;
+        savePrefs();
+      }
+    }
     if (prefs.track === 'impin_aint_easy') prefs.track = 'playlist';
   } catch {}
 
@@ -228,7 +237,7 @@ export function createAudioEngine() {
 
   function duckMusic(durationSec = 1.5) {
     if (prefs.muted) return;
-    duckFactor = 0.35;
+    duckFactor = 0.58;
     syncBgmVolume();
     if (duckTimer) clearTimeout(duckTimer);
     duckTimer = setTimeout(() => {
