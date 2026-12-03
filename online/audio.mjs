@@ -13,7 +13,6 @@ const WAV_MAP = {
 };
 
 export const MUSIC_TRACKS = [
-  { id: 'impin_aint_easy', label: "Impin' Ain't Easy", url: '/assets/audio/music/impin_aint_easy.mp3' },
   { id: 'wise_squared', label: 'Wise Squared', url: '/assets/audio/music/wise_squared.mp3' },
   { id: 'wise_villain', label: 'Wise Villain', url: '/assets/audio/music/wise_villain.mp3' },
 ];
@@ -47,6 +46,7 @@ export function createAudioEngine() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (saved) prefs = { ...prefs, ...saved };
+    if (prefs.track === 'impin_aint_easy') prefs.track = 'playlist';
   } catch {}
 
   function savePrefs() {
@@ -131,8 +131,8 @@ export function createAudioEngine() {
     if (prefs.track === 'synth') return { id: 'synth', label: 'Arena Synth Pulse', mode: 'synth', playing: Boolean(synthTimer) };
     const t = resolveActiveTrack();
     return {
-      id: t?.id || 'impin_aint_easy',
-      label: t?.label || "Impin' Ain't Easy",
+      id: t?.id || 'wise_squared',
+      label: t?.label || 'Wise Squared',
       mode: prefs.track,
       playing: Boolean(bgmEl && !bgmEl.paused),
     };
