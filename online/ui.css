@@ -588,7 +588,7 @@ button.gold-btn {
 
 .board-canvas-wrap {
   position: relative;
-  height: clamp(320px, calc(100dvh - 235px), 620px);
+  height: clamp(290px, calc(100dvh - 285px), 600px);
   width: auto;
   max-width: 100%;
   margin: 0 auto;
@@ -603,7 +603,7 @@ button.gold-btn {
 }
 
 .board-canvas-wrap.mode-2d {
-  height: clamp(320px, calc(100dvh - 235px), 620px);
+  height: clamp(290px, calc(100dvh - 285px), 600px);
   width: auto;
   aspect-ratio: 1 / 2;
   max-width: 100%;
