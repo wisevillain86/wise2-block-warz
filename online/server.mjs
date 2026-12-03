@@ -33,6 +33,15 @@ const DISCONNECT_IDLE_MS = 14 * 1000;
 const RATE_LIMIT_WINDOW_MS = 10_000;
 const RATE_LIMIT_MAX = Number(process.env.RATE_LIMIT_MAX || 600);
 const BOT_NAMES = ['IMP-UNIT-01', 'IMP-FORGE-02', 'IMP-COBALT-03', 'IMP-NOVA-04', 'IMP-VEX-05'];
+const BOT_TIERS = {
+  rookie:  { label: 'ROOKIE',    intervalMs: 880, maxRots: 1, noise: 4.5, perkChance: 0.35, lineWeight: 6,  holeWeight: 3,  heightWeight: 0.8, bumpWeight: 0.2 },
+  pro:     { label: 'PRO',       intervalMs: 480, maxRots: 2, noise: 1.4, perkChance: 0.7,  lineWeight: 14, holeWeight: 7,  heightWeight: 1.6, bumpWeight: 0.6 },
+  veteran: { label: 'VETERAN',   intervalMs: 300, maxRots: 4, noise: 0.5, perkChance: 0.9,  lineWeight: 22, holeWeight: 11, heightWeight: 2.2, bumpWeight: 1.1 },
+  boss:    { label: 'WISE BOSS', intervalMs: 185, maxRots: 4, noise: 0.0, perkChance: 1.0,  lineWeight: 32, holeWeight: 15, heightWeight: 2.6, bumpWeight: 1.5 },
+};
+function normBotDifficulty(val) {
+  return Object.hasOwn(BOT_TIERS, val) ? val : 'pro';
+}
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -203,8 +212,9 @@ function state(r, viewerId) {
         skin: p.skin,
         team: p.team,
         isBot: Boolean(p.isBot),
+        botDifficulty: p.isBot ? normBotDifficulty(p.botDifficulty) : null,
         authenticated: Boolean(p.authenticated),
-        title: prof?.loadout?.title || (p.isBot ? 'SIMULATION BOT' : 'FORGE INITIATE'),
+        title: prof?.loadout?.title || (p.isBot ? `${BOT_TIERS[normBotDifficulty(p.botDifficulty)].label} BOT` : 'FORGE INITIATE'),
         loadout: prof?.loadout || { rim: 'titanium-standard', trail: 'cyan-spark', title: 'FORGE INITIATE' },
         rating: prof?.rating || 1000,
         tier: rankTier(prof?.rating || 1000),
@@ -432,46 +442,110 @@ function move(r, p, a, now = Date.now()) {
   }
 }
 
-// Lightweight smart bot AI for Solo Practice & testing
+function rotateCellsCW(cells, times) {
+  let c = cells.map(([x, y]) => [x, y]);
+  for (let i = 0; i < (times % 4); i++) {
+    c = c.map(([x, y]) => [-y, x]);
+    const mx = Math.min(...c.map((p) => p[0]));
+    const my = Math.min(...c.map((p) => p[1]));
+    c = c.map(([x, y]) => [x - mx, y - my]);
+  }
+  return c;
+}
+
+// Multi-tier bot AI (Rookie / Pro / Veteran / Wise Boss)
 function stepBot(r, bot, now) {
   if (!bot.b || !bot.b.alive) return;
-  // Auto-choose & use perks if in Arsenal/Mayhem
+  const tier = BOT_TIERS[normBotDifficulty(bot.botDifficulty)];
+
+  // Auto-choose & use perks in Arsenal/Mayhem scaled by bot difficulty
   if (r.rules !== 'classic') {
     if (bot.offer.length) {
       choose(r, bot, bot.offer[0]);
-    } else if (bot.inventory.length && (bot.cooldown || 0) <= now) {
+    } else if (bot.inventory.length && (bot.cooldown || 0) <= now && Math.random() <= tier.perkChance) {
       const perk = bot.inventory[0];
       const foes = enemies(r, bot);
       const deadAlly = r.players.find((x) => x !== bot && x.team === bot.team && x.b && !x.b.alive);
-      const targetId = perk === 'resurrect' ? deadAlly?.id : foes[0]?.id;
+      // Wise Boss targets the highest-scoring alive opponent
+      const sortedFoes = bot.botDifficulty === 'boss'
+        ? [...foes].sort((a, b) => (b.b?.score || 0) - (a.b?.score || 0))
+        : foes;
+      const targetId = perk === 'resurrect' ? deadAlly?.id : sortedFoes[0]?.id;
       use(r, bot, perk, targetId, now);
     }
   }
-  // Choose best column heuristically when piece is near top, then steer and drop
+
+  // Evaluate rotation + column placement using tier heuristic
   if (!bot._plan || bot._planPiece !== bot.b.id) {
     let bestScore = -Infinity;
     let bestX = bot.b.x;
-    for (let tx = 0; tx < W; tx++) {
-      if (!bot.b.fits(tx, bot.b.y, bot.b.cells)) continue;
-      let ty = bot.b.y;
-      while (bot.b.fits(tx, ty + 1, bot.b.cells)) ty++;
-      let holes = 0;
-      for (const [cx, cy] of bot.b.cells) {
-        const ny = ty + cy + 1;
-        if (ny < H && !bot.b.grid[ny][tx + cx]) holes++;
-      }
-      const heuristic = ty * 3 - holes * 5 + Math.random() * 1.2;
-      if (heuristic > bestScore) {
-        bestScore = heuristic;
-        bestX = tx;
+    let bestRot = 0;
+
+    for (let rot = 0; rot < tier.maxRots; rot++) {
+      const cells = rotateCellsCW(bot.b.cells, rot);
+      for (let tx = 0; tx < W; tx++) {
+        if (!bot.b.fits(tx, bot.b.y, cells)) continue;
+        let ty = bot.b.y;
+        while (bot.b.fits(tx, ty + 1, cells)) ty++;
+
+        // Simulate landing to score clears, holes, height & bumpiness
+        const sim = bot.b.grid.map((row) => row.slice());
+        for (const [cx, cy] of cells) sim[ty + cy][tx + cx] = 1;
+
+        let clears = 0;
+        for (let ry = 0; ry < H; ry++) {
+          if (sim[ry].every(Boolean)) clears++;
+        }
+
+        let holes = 0;
+        let aggHeight = 0;
+        const colH = [];
+        for (let cx = 0; cx < W; cx++) {
+          let seen = false;
+          let h = 0;
+          for (let ry = 0; ry < H; ry++) {
+            if (sim[ry][cx]) {
+              if (!seen) {
+                seen = true;
+                h = H - ry;
+              }
+            } else if (seen) {
+              holes++;
+            }
+          }
+          colH.push(h);
+          aggHeight += h;
+        }
+        let bump = 0;
+        for (let cx = 0; cx < W - 1; cx++) bump += Math.abs(colH[cx] - colH[cx + 1]);
+
+        const clearBonus = clears >= 4 ? clears * tier.lineWeight * 1.6 : clears * tier.lineWeight;
+        const heuristic =
+          clearBonus -
+          holes * tier.holeWeight -
+          aggHeight * tier.heightWeight * 0.25 -
+          bump * tier.bumpWeight +
+          (Math.random() - 0.5) * tier.noise * 2;
+
+        if (heuristic > bestScore) {
+          bestScore = heuristic;
+          bestX = tx;
+          bestRot = rot;
+        }
       }
     }
-    bot._plan = bestX;
+    bot._plan = { x: bestX, rotLeft: bestRot };
     bot._planPiece = bot.b.id;
   }
-  if (bot.b.x < bot._plan) move(r, bot, 'right', now);
-  else if (bot.b.x > bot._plan) move(r, bot, 'left', now);
-  else {
+
+  if (bot._plan.rotLeft > 0) {
+    bot._plan.rotLeft--;
+    move(r, bot, 'rotate', now);
+  } else if (bot.b.x < bot._plan.x) {
+    move(r, bot, 'right', now);
+  } else if (bot.b.x > bot._plan.x) {
+    move(r, bot, 'left', now);
+  } else {
     move(r, bot, 'drop', now);
     bot._plan = null;
   }
@@ -531,11 +605,14 @@ setInterval(() => {
         changed = true;
       }
 
-      // Bot step
-      if (p.isBot && now - (p.lastBotAct || 0) >= 520) {
-        p.lastBotAct = now;
-        stepBot(r, p, now);
-        changed = true;
+      // Bot step scaled by difficulty tier
+      if (p.isBot) {
+        const botInterval = BOT_TIERS[normBotDifficulty(p.botDifficulty)].intervalMs;
+        if (now - (p.lastBotAct || 0) >= botInterval) {
+          p.lastBotAct = now;
+          stepBot(r, p, now);
+          changed = true;
+        }
       }
     }
 
@@ -842,17 +919,19 @@ const server = http.createServer(async (req, res) => {
         r.last = Date.now();
         // Optional Solo Practice quick-fill with bots
         const botCount = d.op === 'create' ? Math.max(0, Math.min(LIMITS[r.mode] - 1, Number(d.bots || 0))) : 0;
+        const botDiff = normBotDifficulty(d.botDifficulty);
+        const botTag = BOT_TIERS[botDiff].label;
         for (let i = 0; i < botCount && r.players.length < LIMITS[r.mode]; i++) {
           const bSkin = SKINS[(i + 1) % SKINS.length];
-          r.players.push(
-            createPlayerObj({
-              name: BOT_NAMES[i % BOT_NAMES.length],
-              skin: bSkin,
-              team: pickTeam(r),
-              identity: {},
-              isBot: true,
-            })
-          );
+          const botPlayer = createPlayerObj({
+            name: `${BOT_NAMES[i % BOT_NAMES.length]} [${botTag}]`,
+            skin: bSkin,
+            team: pickTeam(r),
+            identity: {},
+            isBot: true,
+          });
+          botPlayer.botDifficulty = botDiff;
+          r.players.push(botPlayer);
         }
         broadcastRoom(r);
         return send(req, res, 200, {
@@ -926,15 +1005,17 @@ const server = http.createServer(async (req, res) => {
           return send(req, res, 409, { error: 'Cannot add bot' });
         }
         const idx = r.players.filter((q) => q.isBot).length;
-        r.players.push(
-          createPlayerObj({
-            name: BOT_NAMES[idx % BOT_NAMES.length],
-            skin: SKINS[(r.players.length) % SKINS.length],
-            team: pickTeam(r),
-            identity: {},
-            isBot: true,
-          })
-        );
+        const botDiff = normBotDifficulty(d.botDifficulty);
+        const botTag = BOT_TIERS[botDiff].label;
+        const botPlayer = createPlayerObj({
+          name: `${BOT_NAMES[idx % BOT_NAMES.length]} [${botTag}]`,
+          skin: SKINS[(r.players.length) % SKINS.length],
+          team: pickTeam(r),
+          identity: {},
+          isBot: true,
+        });
+        botPlayer.botDifficulty = botDiff;
+        r.players.push(botPlayer);
         broadcastRoom(r);
         return send(req, res, 200, state(r, p.id));
       }

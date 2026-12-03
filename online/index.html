@@ -90,6 +90,15 @@
               <option value="2d">2D Performance (Canvas Lightweight)</option>
             </select>
           </div>
+          <div class="field">
+            <label for="botDifficulty">Bot Difficulty</label>
+            <select id="botDifficulty">
+              <option value="rookie">Rookie (Relaxed)</option>
+              <option value="pro" selected>Pro (Balanced)</option>
+              <option value="veteran">Veteran (Fast)</option>
+              <option value="boss">Wise Boss (Tournament AI)</option>
+            </select>
+          </div>
         </div>
 
         <div class="action-row">
@@ -126,6 +135,15 @@
             <select id="lobbyStage"></select>
           </span>
           <button id="switchTeamBtn" type="button" hidden>Switch Crew</button>
+          <span id="lobbyBotDifficultyWrap" hidden>
+            <label for="lobbyBotDifficulty" style="font-size:12px;color:#8eb5c8;margin-right:4px">Bot:</label>
+            <select id="lobbyBotDifficulty">
+              <option value="rookie">Rookie</option>
+              <option value="pro" selected>Pro</option>
+              <option value="veteran">Veteran</option>
+              <option value="boss">Wise Boss</option>
+            </select>
+          </span>
           <button id="addBotBtn" type="button" hidden>+ Add Practice Bot</button>
           <button id="removeBotBtn" type="button" hidden>- Remove Bot</button>
         </div>
@@ -326,6 +344,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs?v=11.11"></script>
+  <script type="module" src="/online/client.mjs?v=12.0"></script>
 </body>
 </html>

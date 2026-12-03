@@ -1143,6 +1143,7 @@ function render(d) {
   $('lobbyTools').hidden = d.phase !== 'lobby';
   $('switchTeamBtn').hidden = !d.mode.startsWith('team') || d.phase !== 'lobby';
   $('addBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby';
+  if ($('lobbyBotDifficultyWrap')) $('lobbyBotDifficultyWrap').hidden = !isHost || d.ranked || d.phase !== 'lobby';
   $('removeBotBtn').hidden = !isHost || d.ranked || d.phase !== 'lobby' || !d.players.some((p) => p.isBot);
   $('lobbyStageWrap').hidden = !isHost || d.phase !== 'lobby';
   if ($('lobbyStage').value !== d.stage) $('lobbyStage').value = d.stage;
@@ -1563,14 +1564,30 @@ async function toggleRankedQueue() {
 
 // Wire up all DOM buttons & inputs
 function wireEvents() {
+  const savedBotDiff = localStorage.getItem('bw-bot-diff') || 'pro';
+  if ($('botDifficulty')) {
+    $('botDifficulty').value = savedBotDiff;
+    $('botDifficulty').onchange = (e) => {
+      localStorage.setItem('bw-bot-diff', e.target.value);
+      if ($('lobbyBotDifficulty')) $('lobbyBotDifficulty').value = e.target.value;
+    };
+  }
+  if ($('lobbyBotDifficulty')) {
+    $('lobbyBotDifficulty').value = savedBotDiff;
+    $('lobbyBotDifficulty').onchange = (e) => {
+      localStorage.setItem('bw-bot-diff', e.target.value);
+      if ($('botDifficulty')) $('botDifficulty').value = e.target.value;
+    };
+  }
+
   $('create').onclick = () => enter('create');
-  $('soloBtn').onclick = () => enter('create', { mode: 'duel', bots: 1 });
+  $('soloBtn').onclick = () => enter('create', { mode: 'duel', bots: 1, botDifficulty: $('botDifficulty')?.value || 'pro' });
   $('join').onclick = () => enter('join');
   $('rankedBtn').onclick = toggleRankedQueue;
   $('start').onclick = () => { audio.playSelect(); act('start'); };
   $('rematch').onclick = () => { audio.playSelect(); act('rematch'); };
   $('switchTeamBtn').onclick = () => { audio.playSelect(); act('team'); };
-  $('addBotBtn').onclick = () => { audio.playSelect(); act('add_bot'); };
+  $('addBotBtn').onclick = () => { audio.playSelect(); act('add_bot', { botDifficulty: $('lobbyBotDifficulty')?.value || 'pro' }); };
   $('removeBotBtn').onclick = () => { audio.playSelect(); act('remove_bot'); };
   $('leave').onclick = async () => {
     try { await api('leave'); } catch {}
