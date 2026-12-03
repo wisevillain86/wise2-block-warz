@@ -77,7 +77,9 @@ export function createAudioEngine() {
   function ensureBgmElement() {
     if (bgmEl || typeof Audio === 'undefined') return bgmEl;
     bgmEl = new Audio();
-    bgmEl.preload = 'none';
+    bgmEl.preload = 'auto';
+    bgmEl.addEventListener('playing', () => notifyTrackChange());
+    bgmEl.addEventListener('pause', () => notifyTrackChange());
     bgmEl.addEventListener('ended', () => {
       if (prefs.track === 'playlist') {
         playlistIndex = (playlistIndex + 1) % MUSIC_TRACKS.length;
@@ -116,12 +118,19 @@ export function createAudioEngine() {
       el.src = desiredPath;
       el.loop = prefs.track !== 'playlist';
       el.currentTime = 0;
+      el.load();
     } else {
       el.loop = prefs.track !== 'playlist';
     }
     syncBgmVolume();
     if (el.paused) {
-      el.play().catch(() => {});
+      const p = el.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => notifyTrackChange()).catch(() => {
+          // Browser blocked autoplay on this gesture; stay armed for next click/key
+          unlocked = false;
+        });
+      }
     }
     notifyTrackChange();
   }

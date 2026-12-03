@@ -1030,17 +1030,44 @@ const server = http.createServer(async (req, res) => {
       return send(req, res, 404, { error: 'Not found' });
     }
     const ext = path.extname(f);
+    const stat = fs.statSync(f);
+    const total = stat.size;
     const cacheHeader =
       decoded.startsWith('/vendor/')
         ? 'public, max-age=3600'
         : decoded.startsWith('/assets/')
           ? 'public, max-age=60, must-revalidate'
           : 'no-store';
-    res.writeHead(200, {
+    const baseHeaders = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': cacheHeader,
+      'Accept-Ranges': 'bytes',
       ...securityHeaders(req),
+    };
+    const range = req.headers.range;
+    if (range && /^bytes=\d*-\d*$/.test(range)) {
+      const [sStr, eStr] = range.replace(/^bytes=/, '').split('-');
+      let start = sStr ? parseInt(sStr, 10) : 0;
+      let end = eStr ? parseInt(eStr, 10) : total - 1;
+      if (Number.isNaN(start) || start < 0) start = 0;
+      if (Number.isNaN(end) || end >= total) end = total - 1;
+      if (start > end || start >= total) {
+        res.writeHead(416, { ...baseHeaders, 'Content-Range': `bytes */${total}` });
+        return res.end();
+      }
+      res.writeHead(206, {
+        ...baseHeaders,
+        'Content-Range': `bytes ${start}-${end}/${total}`,
+        'Content-Length': String(end - start + 1),
+      });
+      if (req.method === 'HEAD') return res.end();
+      return fs.createReadStream(f, { start, end }).pipe(res);
+    }
+    res.writeHead(200, {
+      ...baseHeaders,
+      'Content-Length': String(total),
     });
+    if (req.method === 'HEAD') return res.end();
     fs.createReadStream(f).pipe(res);
   } catch (e) {
     const code = e?.status || 400;

@@ -435,11 +435,14 @@ function drawImpCanvas(canvas, skinKey, frameIndex = 0) {
   }
 }
 
-// Unlock Web Audio on first user gesture
+// Unlock Web Audio + soundtrack on user gesture (keeps retrying until audio actually starts)
 const unlockOnce = () => {
   audio.unlock();
-  removeEventListener('pointerdown', unlockOnce);
-  removeEventListener('keydown', unlockOnce);
+  const st = audio.getCurrentTrack();
+  if (st.playing || st.id === 'off' || audio.getPrefs().muted) {
+    removeEventListener('pointerdown', unlockOnce);
+    removeEventListener('keydown', unlockOnce);
+  }
 };
 addEventListener('pointerdown', unlockOnce, { passive: true });
 addEventListener('keydown', unlockOnce, { passive: true });
