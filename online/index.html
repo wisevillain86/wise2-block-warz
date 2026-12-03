@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
   <link rel="icon" href="/assets/ui/shield.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/online/ui.css?v=11.7">
+  <link rel="stylesheet" href="/online/ui.css?v=11.9">
 </head>
 <body data-skin="obsidian">
   <canvas id="bwBackdropCanvas" aria-hidden="true"></canvas>
@@ -140,6 +140,12 @@
             <canvas id="mainImpCanvas" width="256" height="256" aria-label="Player IMP Unit"></canvas>
             <div class="energy-meter"><div id="energyFill" class="energy-fill"></div></div>
             <div id="energyMiniVal" style="font-size:11px;color:#00d9ff;margin-top:4px;font-weight:700">0 EN</div>
+            <div id="matchEmotes" class="match-emote-row" title="Trigger IMP Emotes (Keys 1-4 or Xbox View)">
+              <button type="button" data-match-emote="hype" title="Hype (Key 1)">⚡</button>
+              <button type="button" data-match-emote="smoke" title="Taunt (Key 2)">🔥</button>
+              <button type="button" data-match-emote="flex" title="Flex (Key 3)">🏆</button>
+              <button type="button" data-match-emote="lock" title="Lock In (Key 4)">🎯</button>
+            </div>
           </div>
           <div class="mini-box">
             <h4>Next Piece</h4>
@@ -179,6 +185,14 @@
       <section id="arsenal" class="arsenal-bar" hidden>
         <div class="arsenal-head">
           <div id="energy" style="font-weight:800;letter-spacing:1px;color:#00d9ff">IMP ARSENAL</div>
+          <div class="controls-strip" aria-label="Active Controls">
+            <span><strong>PERKS:</strong> <kbd>Y</kbd>/<kbd>RT</kbd> or <kbd>E</kbd> Claim/Fire</span>
+            <span><strong>TARGET:</strong> <kbd>RB</kbd> or <kbd>Tab</kbd></span>
+            <span><strong>HOLD:</strong> <kbd>LB</kbd>/<kbd>C</kbd></span>
+            <span><strong>DROP:</strong> <kbd>X</kbd>/<kbd>▲</kbd>/<kbd>Space</kbd></span>
+            <span><strong>ROTATE:</strong> <kbd>A</kbd>/<kbd>B</kbd> or <kbd>↑</kbd>/<kbd>Z</kbd></span>
+            <span><strong>EMOTE:</strong> <kbd>View</kbd> or <kbd>1–4</kbd></span>
+          </div>
           <div>
             <label for="target" style="font-size:12px;color:#8eb5c8;margin-right:6px">Target:</label>
             <select id="target"></select>
@@ -312,6 +326,6 @@
     </div>
   </div>
 
-  <script type="module" src="/online/client.mjs?v=11.9"></script>
+  <script type="module" src="/online/client.mjs?v=11.10"></script>
 </body>
 </html>

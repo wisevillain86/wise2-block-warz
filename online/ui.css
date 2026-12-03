@@ -343,6 +343,58 @@ button.gold-btn {
   border-color: var(--accent-soft);
 }
 
+.match-emote-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.match-emote-row button {
+  padding: 3px 0;
+  font-size: 13px;
+  line-height: 1.2;
+  border-radius: 6px;
+  background: rgba(14, 22, 34, 0.9);
+  border: 1px solid var(--accent-soft);
+}
+
+.controls-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 11px;
+  color: #b7ccdf;
+}
+
+.controls-strip strong {
+  color: var(--gold);
+  letter-spacing: 0.5px;
+}
+
+.controls-strip kbd,
+.perk-hotkey {
+  display: inline-block;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(0, 217, 255, 0.16);
+  border: 1px solid rgba(0, 217, 255, 0.45);
+  color: #eef9ff;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.perk-hotkey {
+  margin-left: 6px;
+  background: rgba(234, 184, 70, 0.22);
+  border-color: rgba(234, 184, 70, 0.7);
+  color: #ffe299;
+}
+
 .imp-stage-frame img,
 .imp-stage-frame canvas {
   width: 168px;

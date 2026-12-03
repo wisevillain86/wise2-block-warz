@@ -1075,6 +1075,7 @@ function renderArsenal(d, me) {
   const box = $('perks');
   box.replaceChildren();
   const metaMap = PERK_META;
+  let hotkeyTagged = false;
   for (const [op, keys] of [['choose', me.offer || []], ['perk', me.inventory || []]]) {
     for (const k of keys) {
       const m = metaMap[k] || { name: k, icon: '/assets/ui/attack.svg', desc: '', tier: 'standard' };
@@ -1090,7 +1091,9 @@ function renderArsenal(d, me) {
       ic.onerror = () => { ic.src = '/assets/ui/attack.svg'; };
       ic.alt = m.name;
       const txt = document.createElement('span');
-      txt.innerHTML = `${op === 'choose' ? 'EARN' : 'FIRE'}: ${escapeHtml(m.name)}<small>${escapeHtml(m.desc)}</small>`;
+      const badge = !hotkeyTagged ? '<span class="perk-hotkey">Y / RT / E</span>' : '';
+      hotkeyTagged = true;
+      txt.innerHTML = `${op === 'choose' ? 'EARN' : 'FIRE'}: ${escapeHtml(m.name)}${badge}<small>${escapeHtml(m.desc)}</small>`;
       b.append(ic, txt);
       b.onclick = async () => {
         audio.unlock();
@@ -1107,8 +1110,8 @@ function renderArsenal(d, me) {
   if (!box.children.length) {
     const hint = document.createElement('span');
     hint.style.fontSize = '12px';
-    hint.style.color = '#7b8a9c';
-    hint.textContent = 'Clear lines to charge IMP Energy (100 = Perk Offer, 200 = Legendary Pool).';
+    hint.style.color = '#8fa5ba';
+    hint.textContent = 'Clear lines to charge IMP Energy (100 = Perk Offer, 200 = Legendary). Press Y / RT or E to claim & fire perks!';
     box.append(hint);
   }
 }
@@ -1749,7 +1752,35 @@ function wireEvents() {
     { passive: true }
   );
 
-  // Keyboard Controls + Live Key Remapping
+  const matchEmotes = {
+    hype: { state: 'perk', cat: 'clear', label: 'HYPE' },
+    smoke: { state: 'perk', cat: 'attack', label: 'TAUNT' },
+    flex: { state: 'victory', cat: 'victory', label: 'FLEX' },
+    lock: { state: 'takeoff', cat: 'lobby', label: 'LOCK IN' },
+  };
+  let emoteCycleIdx = 0;
+  const matchEmoteOrder = ['hype', 'smoke', 'flex', 'lock'];
+  function triggerMatchEmote(kind = null) {
+    const k = kind || matchEmoteOrder[emoteCycleIdx++ % matchEmoteOrder.length];
+    const em = matchEmotes[k] || matchEmotes.hype;
+    audio.unlock();
+    audio.playSelect();
+    hudMascot.setState(em.state);
+    if (activeRenderer) activeRenderer.setImpState(em.state);
+    impReactionUntil = Date.now() + 950;
+    speakImp(em.cat);
+    triggerImpBurst(getSkinSpec(skin).accent, 1.0);
+    backdrop.triggerPulse(getSkinSpec(skin).accent, 0.5);
+    if (!$('roomSection')?.hidden) appendFeed(`IMP EMOTE: ${em.label}`);
+  }
+  window.__BW_EMOTE__ = triggerMatchEmote;
+  if ($('matchEmotes')) {
+    $('matchEmotes').querySelectorAll('button[data-match-emote]').forEach((btn) => {
+      btn.onclick = () => triggerMatchEmote(btn.dataset.matchEmote);
+    });
+  }
+
+  // Keyboard Controls + Live Key Remapping + Perk/Target/Emote Hotkeys
   addEventListener('keydown', (e) => {
     if (rebindingAction) {
       e.preventDefault();
@@ -1761,6 +1792,32 @@ function wireEvents() {
     }
     if (!session || latestRoom?.phase !== 'playing') return;
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+
+    // Quick perk fire/claim (E), target cycle (Tab), and IMP emotes (1-4)
+    if (e.key === 'e' || e.key === 'E') {
+      e.preventDefault();
+      const offerBtn = document.querySelector('#perks button[data-perk-op="choose"]:not(:disabled)');
+      const perkBtn = document.querySelector('#perks button[data-perk-op="perk"]:not(:disabled)');
+      const btn = offerBtn || perkBtn;
+      if (btn) btn.click();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const t = $('target');
+      if (t && t.options.length > 1) {
+        t.selectedIndex = (t.selectedIndex + 1) % t.options.length;
+        t.dispatchEvent(new Event('change'));
+        audio.playSelect();
+      }
+      return;
+    }
+    if (['1', '2', '3', '4'].includes(e.key)) {
+      e.preventDefault();
+      triggerMatchEmote(matchEmoteOrder[Number(e.key) - 1]);
+      return;
+    }
+
     const match = Object.entries(settings.keys).find(([, keyVal]) => keyVal.toLowerCase() === e.key.toLowerCase());
     if (match) {
       e.preventDefault();
@@ -1843,6 +1900,12 @@ const gamepadCtrl = createGamepadController({
         t.dispatchEvent(new Event('change'));
         audio.playSelect();
       }
+      return;
+    }
+
+    if (action === 'emote') {
+      if (typeof window.__BW_EMOTE__ === 'function') window.__BW_EMOTE__();
+      triggerRumble(0.22, 55, 0.12);
       return;
     }
 

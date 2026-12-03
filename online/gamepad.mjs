@@ -9,6 +9,7 @@ export const XBOX_CONTROLS_LEGEND = [
   { input: 'LB or LT', action: 'Hold Piece' },
   { input: 'RB', action: 'Cycle Target' },
   { input: 'Y or RT', action: 'Use / Claim Perk' },
+  { input: 'View (Back) / RS', action: 'IMP Emote' },
   { input: 'Menu (Start)', action: 'Start / Rematch' },
 ];
 
@@ -55,6 +56,7 @@ export function readGamepadSnapshot(gp, cfg = DEFAULT_GAMEPAD_CONFIG) {
   const hold = isPressed(b[4], t) || isPressed(b[6], t);
   const cycleTarget = isPressed(b[5], t);
   const usePerk = isPressed(b[3], t) || isPressed(b[7], t);
+  const emote = isPressed(b[8], t) || isPressed(b[11], t);
   const start = isPressed(b[9], t);
 
   return {
@@ -67,6 +69,7 @@ export function readGamepadSnapshot(gp, cfg = DEFAULT_GAMEPAD_CONFIG) {
     hold,
     cycleTarget,
     usePerk,
+    emote,
     start,
   };
 }
@@ -155,7 +158,7 @@ export function createGamepadController({
     }
 
     // Rising-edge actions (never auto-repeat)
-    const edgeActions = ['rotate', 'rotate_ccw', 'drop', 'hold', 'cycleTarget', 'usePerk', 'start'];
+    const edgeActions = ['rotate', 'rotate_ccw', 'drop', 'hold', 'cycleTarget', 'usePerk', 'emote', 'start'];
     for (const act of edgeActions) {
       if (snap[act] && !(prev && prev[act])) {
         emit(act);
