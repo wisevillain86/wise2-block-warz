@@ -25,6 +25,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build Babylon.js 3D vendor bundle
+        run: |
+          npm ci --ignore-scripts
+          npm run build:3d
       - name: Prepare Pages artifact
         run: |
           mkdir -p _site
