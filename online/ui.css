@@ -35,7 +35,7 @@ html, body {
   background-color: #060910;
   background-image:
     radial-gradient(ellipse at 50% 25%, rgba(6, 12, 22, 0.24), rgba(5, 8, 14, 0.68) 78%),
-    url('/assets/ui/hero_lobby_bg.jpg');
+    url('../assets/ui/hero_lobby_bg.jpg');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;

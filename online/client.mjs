@@ -6,6 +6,8 @@ import { ImpPresentation } from './imp-presentation.mjs';
 import { IMP_SKIN_MATERIALS, RIG_CLIPS, ASSET_VER } from './imp-rig.mjs';
 import { createGamepadController, XBOX_CONTROLS_LEGEND } from './gamepad.mjs';
 import { createBackdropEngine, STAGE_THEMES } from './backdrop.mjs';
+import { resolveAsset } from './paths.mjs';
+import { createLocalEngine } from './local-engine.mjs';
 
 const $ = (id) => document.getElementById(id);
 const SKINS = ['ivory', 'obsidian', 'crimson', 'cobalt', 'phantom', 'emerald'];
@@ -33,6 +35,12 @@ const DEFAULT_KEYS = {
 
 const audio = createAudioEngine();
 const backdrop = createBackdropEngine($('bwBackdropCanvas'));
+let useLocalEngine = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+const localEngine = createLocalEngine({
+  onState: (d) => {
+    if (session) render(d);
+  },
+});
 
 // Persisted user preferences
 let settings = {
@@ -102,7 +110,14 @@ const standingCache = {};
 const rigAtlasCache = {};
 
 function getSkinSpec(s) {
-  return IMP_SKIN_MATERIALS[s] || IMP_SKIN_MATERIALS.obsidian;
+  const base = IMP_SKIN_MATERIALS[s] || IMP_SKIN_MATERIALS.obsidian;
+  return {
+    ...base,
+    standing: resolveAsset(base.standing),
+    standingPng: resolveAsset(base.standingPng),
+    rigAtlas: resolveAsset(base.rigAtlas),
+    rigAtlasPng: resolveAsset(base.rigAtlasPng),
+  };
 }
 
 function preloadStanding(s) {
@@ -465,13 +480,13 @@ function applyArenaBackdrop(stageKey) {
   if (!stageKey || !STAGES[stageKey]) {
     backdrop.setStage('lobby');
     document.body.style.backgroundImage =
-      "radial-gradient(ellipse at 50% 25%, rgba(6, 12, 22, 0.24), rgba(5, 8, 14, 0.68) 78%), url('/assets/ui/hero_lobby_bg.jpg')";
+      `radial-gradient(ellipse at 50% 25%, rgba(6, 12, 22, 0.24), rgba(5, 8, 14, 0.68) 78%), url('${resolveAsset('/assets/ui/hero_lobby_bg.jpg')}')`;
     const wrap = $('mainCanvasWrap');
     if (wrap) wrap.style.backgroundImage = '';
     return;
   }
   const meta = STAGES[stageKey];
-  const url = isMob ? meta.bgMobile : meta.bgDesktop;
+  const url = resolveAsset(isMob ? meta.bgMobile : meta.bgDesktop);
   backdrop.setStage(stageKey);
   document.body.style.backgroundImage = `radial-gradient(ellipse at 50% 30%, rgba(6, 12, 22, 0.18), rgba(4, 7, 13, 0.56) 80%), url('${url}')`;
   const wrap = $('mainCanvasWrap');
@@ -506,6 +521,9 @@ function api(op, extra = {}) {
 }
 
 async function rawApi(op, extra = {}) {
+  if (useLocalEngine) {
+    return localEngine.handleApi(op, { ...session, ...extra });
+  }
   const r = await fetch('/api', {
     method: 'POST',
     headers: authHeaders(),
@@ -517,6 +535,13 @@ async function rawApi(op, extra = {}) {
       ...extra,
     }),
   });
+  if (r.status === 405 || r.status === 404) {
+    const ct = r.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) {
+      useLocalEngine = true;
+      return localEngine.handleApi(op, { ...session, ...extra });
+    }
+  }
   const d = await r.json();
   if (!r.ok) throw new Error(d.error || 'Request failed');
   return d;
@@ -539,6 +564,13 @@ function escapeHtml(s) {
 }
 
 async function refreshProfile() {
+  if (useLocalEngine) {
+    const d = localEngine.getAuthMe();
+    authState.profile = d.profile;
+    authState.unlocked = d.unlockedCosmetics || [];
+    updateAccountBadge();
+    return;
+  }
   try {
     const q = authState.profileKey ? `?profileKey=${encodeURIComponent(authState.profileKey)}` : '';
     const r = await fetch('/api/auth/me' + q, { headers: authHeaders() });
@@ -662,7 +694,7 @@ function initLobbyControls() {
     const theme = STAGE_THEMES[key] || STAGE_THEMES.forge;
     const card = $('stagePreviewCard');
     if (card) {
-      card.style.backgroundImage = `linear-gradient(180deg, rgba(6, 10, 18, 0.12), rgba(5, 8, 14, 0.86)), url('${meta.bgDesktop}')`;
+      card.style.backgroundImage = `linear-gradient(180deg, rgba(6, 10, 18, 0.12), rgba(5, 8, 14, 0.86)), url('${resolveAsset(meta.bgDesktop)}')`;
     }
     if ($('stagePreviewTitle')) $('stagePreviewTitle').textContent = meta.name;
     if ($('stagePreviewDesc')) $('stagePreviewDesc').textContent = theme.tagline;
@@ -706,6 +738,7 @@ function initLobbyControls() {
 }
 
 function connectSSE() {
+  if (useLocalEngine) return;
   if (sse) {
     sse.close();
     sse = null;
@@ -1118,8 +1151,8 @@ function renderArsenal(d, me) {
       b.title = `${m.name}: ${m.desc}`;
       b.setAttribute('aria-label', `${op === 'choose' ? 'Earn' : 'Use'} ${m.name} — ${m.desc}`);
       const ic = document.createElement('img');
-      ic.src = m.icon;
-      ic.onerror = () => { ic.src = '/assets/ui/attack.svg'; };
+      ic.src = resolveAsset(m.icon);
+      ic.onerror = () => { ic.src = resolveAsset('/assets/ui/attack.svg'); };
       ic.alt = m.name;
       const txt = document.createElement('span');
       const badge = !hotkeyTagged ? '<span class="perk-hotkey">Y / RT / E</span>' : '';
@@ -1470,6 +1503,13 @@ async function openVault() {
     btn.textContent = equipped ? 'Equipped' : unlocked ? 'Equip' : 'Locked';
     btn.disabled = !unlocked || equipped;
     btn.onclick = async () => {
+      if (useLocalEngine) {
+        const d = localEngine.equipVault({ [item.slot]: item.id });
+        authState.profile = d.profile;
+        audio.playSelect();
+        openVault();
+        return;
+      }
       const r = await fetch('/api/vault/equip', {
         method: 'POST',
         headers: authHeaders(),

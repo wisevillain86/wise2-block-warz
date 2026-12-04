@@ -4,6 +4,7 @@
 // transparent arena backdrop compositing, GlowLayer, particles, and clean GPU disposal.
 
 import { createImpRig } from './imp-rig.mjs';
+import { resolveAsset } from './paths.mjs';
 
 export const STAGES = {
   forge: {
@@ -112,7 +113,7 @@ const TRAIL_COLORS = {
 };
 
 export async function createRenderer(canvas, options = {}) {
-  const B = await import('/vendor/babylon.mjs');
+  const B = await import(resolveAsset('/vendor/babylon.mjs'));
   let disposed = false;
   let stageKey = STAGES[options.stage] ? options.stage : 'forge';
   let quality = options.quality === '3d-low' ? '3d-low' : '3d';
@@ -195,9 +196,9 @@ export async function createRenderer(canvas, options = {}) {
   }
 
   // Seamless PBR Carbon Weave textures (from handoff_05) applied to playfield backplate
-  const carbonAlbedo = new B.Texture('/assets/textures/tex_carbon_albedo.png', scene);
-  const carbonNormal = new B.Texture('/assets/textures/tex_carbon_normal.png', scene);
-  const carbonRough = new B.Texture('/assets/textures/tex_carbon_roughness.png', scene);
+  const carbonAlbedo = new B.Texture(resolveAsset('/assets/textures/tex_carbon_albedo.png'), scene);
+  const carbonNormal = new B.Texture(resolveAsset('/assets/textures/tex_carbon_normal.png'), scene);
+  const carbonRough = new B.Texture(resolveAsset('/assets/textures/tex_carbon_roughness.png'), scene);
   for (const t of [carbonAlbedo, carbonNormal, carbonRough]) {
     t.uScale = 5;
     t.vScale = 10;
@@ -221,8 +222,8 @@ export async function createRenderer(canvas, options = {}) {
   backplate.freezeWorldMatrix();
 
   // Seamless Brushed Titanium PBR textures (from handoff_05) for forged board rim
-  const titAlbedo = new B.Texture('/assets/textures/tex_titanium_brushed_albedo.png', scene);
-  const titNormal = new B.Texture('/assets/textures/tex_titanium_normal.png', scene);
+  const titAlbedo = new B.Texture(resolveAsset('/assets/textures/tex_titanium_brushed_albedo.png'), scene);
+  const titNormal = new B.Texture(resolveAsset('/assets/textures/tex_titanium_normal.png'), scene);
   titAlbedo.uScale = 2;
   titAlbedo.vScale = 8;
   titNormal.uScale = 2;
@@ -413,7 +414,7 @@ export async function createRenderer(canvas, options = {}) {
 
   async function loadFrame() {
     try {
-      const container = await B.SceneLoader.LoadAssetContainerAsync('/assets/meshes/', 'board_frame.glb', scene);
+      const container = await B.SceneLoader.LoadAssetContainerAsync(resolveAsset('/assets/meshes/'), 'board_frame.glb', scene);
       if (disposed) { container.dispose(); return; }
       container.addAllToScene();
       frameContainer = container;
@@ -428,7 +429,7 @@ export async function createRenderer(canvas, options = {}) {
     const loaded = [];
     for (let i = 0; i < BLOCK_FILES.length; i++) {
       try {
-        const container = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', BLOCK_FILES[i], scene);
+        const container = await B.SceneLoader.LoadAssetContainerAsync(resolveAsset('/assets/phase2/'), BLOCK_FILES[i], scene);
         if (disposed) { container.dispose(); return; }
         containers.push(container);
         for (const mat of container.materials || []) {
@@ -442,7 +443,7 @@ export async function createRenderer(canvas, options = {}) {
       } catch {}
     }
     try {
-      const gCont = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', 'obsidian_ivory.glb', scene);
+      const gCont = await B.SceneLoader.LoadAssetContainerAsync(resolveAsset('/assets/phase2/'), 'obsidian_ivory.glb', scene);
       if (!disposed) {
         containers.push(gCont);
         for (const m of gCont.meshes) {
@@ -489,7 +490,7 @@ export async function createRenderer(canvas, options = {}) {
     assetsLoaded.pylons = false;
 
     try {
-      const container = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', meta.file, scene);
+      const container = await B.SceneLoader.LoadAssetContainerAsync(resolveAsset('/assets/phase2/'), meta.file, scene);
       if (disposed) { container.dispose(); return; }
       container.addAllToScene();
       stageContainer = container;
@@ -513,7 +514,7 @@ export async function createRenderer(canvas, options = {}) {
     }
 
     try {
-      const pCont = await B.SceneLoader.LoadAssetContainerAsync('/assets/phase2/', meta.pylon, scene);
+      const pCont = await B.SceneLoader.LoadAssetContainerAsync(resolveAsset('/assets/phase2/'), meta.pylon, scene);
       if (disposed) { pCont.dispose(); return; }
       pCont.addAllToScene();
       pylonContainer = pCont;

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>WISE² BLOCK WARZ — OBSIDIAN // FORGED</title>
+  <link rel="icon" href="./assets/ui/shield.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./online/ui.css?v=12.2">
+</head>
+<body data-skin="obsidian">
+  <canvas id="bwBackdropCanvas" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <img class="wordmark" src="./assets/ui/wordmark_forged.png" onerror="this.src='./assets/ui/wordmark.svg'" alt="WISE² BLOCK WARZ OBSIDIAN FORGED">
+    </div>
+    <nav class="nav-actions">
+      <span id="accountBadge" class="pill-badge"><strong>GUEST</strong> · LVL 1 · 1000 ELO</span>
+      <button id="openAccountBtn" type="button">Account</button>
+      <button id="openVaultBtn" type="button">Reward Vault</button>
+      <button id="openLeaderboardBtn" type="button">Leaderboard</button>
+      <button id="openSettingsBtn" type="button">Settings</button>
+      <button id="quickTrackBtn" type="button" title="Skip to next WISE² soundtrack track">♫ Wise Squared ⏭</button>
+      <button id="quickMuteBtn" type="button">Audio: ON</button>
+    </nav>
+  </header>
+
+  <main class="shell">
+    <div class="status-bar">
+      <div id="status">OBSIDIAN // FORGED — Select your IMP colorway and enter the arena.</div>
+      <div class="action-row" style="margin:0">
+        <span id="gamepadBadge" class="fps-badge" hidden>XBOX CONTROLLER</span>
+        <span id="fpsBadge" class="fps-badge">READY</span>
+        <button id="start" class="primary" type="button" hidden>Start Match</button>
+        <button id="rematch" class="gold-btn" type="button" hidden>Rematch</button>
+        <button id="leave" class="danger-btn" type="button" hidden>Leave Room</button>
+      </div>
+    </div>
+
+    <!-- LOBBY / ENTRY -->
+    <section id="lobby" class="lobby-grid">
+      <div class="card imp-showcase">
+        <h2>Approved IMP Unit</h2>
+        <div id="impLobbyBubble" class="imp-bubble">Impin' ain't easy... watch this.</div>
+        <div class="imp-stage-frame" id="impShowcaseFrame" title="Click your IMP to hype / emote!">
+          <canvas id="impShowcaseCanvas" width="384" height="384" aria-label="WISE² IMP Showcase"></canvas>
+        </div>
+        <div id="impShowcaseLabel" style="font-size:12px;letter-spacing:2px;color:#00d9ff;font-weight:700">IMP // OBSIDIAN FORGED</div>
+        <div id="impEmotes" class="imp-emote-row">
+          <button type="button" data-emote="perk">⚡ Hype</button>
+          <button type="button" data-emote="takeoff">🚀 Launch</button>
+          <button type="button" data-emote="victory">🏆 Flex</button>
+          <button type="button" data-emote="taunt">💬 Talk</button>
+        </div>
+        <div id="skins" class="skin-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Arena Deployment</h2>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Callsign</label>
+            <input id="name" placeholder="Player name" maxlength="20">
+          </div>
+          <div class="field">
+            <label for="mode">Battle Mode</label>
+            <select id="mode">
+              <option value="ffa">Free For All (2–6)</option>
+              <option value="duel">1v1 Duel</option>
+              <option value="team2">2v2 Crew Battle</option>
+              <option value="team3">3v3 Crew Battle</option>
+              <option value="solo">Solo Marathon (Level Up)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="rules">Ruleset</label>
+            <select id="rules">
+              <option value="arsenal">Arsenal (17 Perks)</option>
+              <option value="classic">Classic (Pure Skill)</option>
+              <option value="mayhem">Mayhem (2x Energy + Legendaries)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="stageSelect">3D Arena Stage</label>
+            <select id="stageSelect"></select>
+          </div>
+          <div class="field">
+            <label for="quality">Visual Quality</label>
+            <select id="quality">
+              <option value="3d">3D Cinematic (Babylon WebGL)</option>
+              <option value="3d-low">3D Balanced (Mobile / iGPU)</option>
+              <option value="2d">2D Performance (Canvas Lightweight)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="botDifficulty">Bot Difficulty</label>
+            <select id="botDifficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="soloMarathonBtn" class="primary" type="button">Solo Marathon (Level Up)</button>
+          <button id="soloBtn" type="button">Practice vs Bot</button>
+          <button id="create" type="button">Create Private Room</button>
+          <button id="rankedBtn" class="gold-btn" type="button">Classic Ranked 1v1 Queue</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <h3>Join Existing Room</h3>
+        <div class="action-row">
+          <input id="code" placeholder="6-char Room Code" maxlength="6" style="width:180px;text-transform:uppercase">
+          <button id="join" type="button">Join Room</button>
+        </div>
+
+        <div id="stagePreviewCard" class="stage-preview-card">
+          <div class="stage-preview-meta">
+            <div class="stage-preview-kicker">SELECTED BATTLE ARENA</div>
+            <div id="stagePreviewTitle" class="stage-preview-title">Forge Reactor</div>
+            <div id="stagePreviewDesc" class="stage-preview-desc">Molten obsidian forging hall — surging reactor heat and plasma conduits.</div>
+          </div>
+          <div id="stagePills" class="stage-pills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACTIVE ROOM & ARENA -->
+    <section id="roomSection" hidden>
+      <div id="lobbyTools" class="card" style="margin-bottom:12px" hidden>
+        <div class="action-row" style="margin:0">
+          <span id="lobbyStageWrap">
+            <label for="lobbyStage" style="font-size:12px;color:#8eb5c8;margin-right:6px">Arena:</label>
+            <select id="lobbyStage"></select>
+          </span>
+          <button id="switchTeamBtn" type="button" hidden>Switch Crew</button>
+          <span id="lobbyBotDifficultyWrap" hidden>
+            <label for="lobbyBotDifficulty" style="font-size:12px;color:#8eb5c8;margin-right:4px">Bot:</label>
+            <select id="lobbyBotDifficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </span>
+          <button id="addBotBtn" type="button" hidden>+ Add Practice Bot</button>
+          <button id="removeBotBtn" type="button" hidden>- Remove Bot</button>
+        </div>
+      </div>
+
+      <div id="matchLayout" class="match-layout">
+        <!-- Left Tactical Rail -->
+        <aside class="side-rail">
+          <div class="mini-box imp-live-card">
+            <h4>IMP Unit</h4>
+            <div id="impHudBubble" class="imp-bubble compact" hidden></div>
+            <canvas id="mainImpCanvas" width="256" height="256" aria-label="Player IMP Unit"></canvas>
+            <div class="energy-meter"><div id="energyFill" class="energy-fill"></div></div>
+            <div id="energyMiniVal" style="font-size:11px;color:#00d9ff;margin-top:4px;font-weight:700">0 EN</div>
+            <div id="matchEmotes" class="match-emote-row" title="Trigger IMP Emotes (Keys 1-4 or Xbox View)">
+              <button type="button" data-match-emote="hype" title="Hype (Key 1)">⚡</button>
+              <button type="button" data-match-emote="smoke" title="Taunt (Key 2)">🔥</button>
+              <button type="button" data-match-emote="flex" title="Flex (Key 3)">🏆</button>
+              <button type="button" data-match-emote="lock" title="Lock In (Key 4)">🎯</button>
+            </div>
+          </div>
+          <div class="mini-box">
+            <h4>Next Piece</h4>
+            <canvas id="nextCanvas" class="piece-canvas" width="96" height="64"></canvas>
+            <div id="preview" style="font-size:11px;color:#9aefff;margin-top:4px;min-height:16px"></div>
+          </div>
+          <div class="mini-box">
+            <h4>Hold Slot</h4>
+            <canvas id="holdCanvas" class="piece-canvas" width="96" height="64"></canvas>
+          </div>
+          <div class="mini-box">
+            <h4>Battle Log</h4>
+            <div id="battleFeed" class="battle-feed"></div>
+          </div>
+        </aside>
+
+        <!-- Center Primary Board -->
+        <article id="mainPanel" class="panel mine">
+          <div class="panel-header">
+            <span id="mainName">PLAYER</span>
+            <span id="mainMeta" class="meta">READY</span>
+          </div>
+          <div id="mainCanvasWrap" class="board-canvas-wrap">
+            <canvas id="mainBoardCanvas" width="240" height="480"></canvas>
+            <div id="boardCallout" class="board-callout" hidden></div>
+          </div>
+          <div id="mainFx" class="effect"></div>
+        </article>
+
+        <!-- Right Opponents Strip -->
+        <aside class="opponents-wrap">
+          <button id="oppToggleBtn" class="mobile-only" type="button">Opponents (0)</button>
+          <div id="opponentsGrid" class="opponents-grid"></div>
+        </aside>
+      </div>
+
+      <!-- 17-Perk IMP Arsenal Command Bar -->
+      <section id="arsenal" class="arsenal-bar" hidden>
+        <div class="arsenal-head">
+          <div id="energy" style="font-weight:800;letter-spacing:1px;color:#00d9ff">IMP ARSENAL</div>
+          <div class="controls-strip" aria-label="Active Controls">
+            <span><strong>PERKS:</strong> <kbd>Y</kbd>/<kbd>RT</kbd> or <kbd>E</kbd> Claim/Fire</span>
+            <span><strong>TARGET:</strong> <kbd>RB</kbd> or <kbd>Tab</kbd></span>
+            <span><strong>HOLD:</strong> <kbd>LB</kbd>/<kbd>C</kbd></span>
+            <span><strong>DROP:</strong> <kbd>X</kbd>/<kbd>▲</kbd>/<kbd>Space</kbd></span>
+            <span><strong>ROTATE:</strong> <kbd>A</kbd>/<kbd>B</kbd> or <kbd>↑</kbd>/<kbd>Z</kbd></span>
+            <span><strong>EMOTE:</strong> <kbd>View</kbd> or <kbd>1–4</kbd></span>
+          </div>
+          <div>
+            <label for="target" style="font-size:12px;color:#8eb5c8;margin-right:6px">Target:</label>
+            <select id="target"></select>
+          </div>
+        </div>
+        <div id="perks" class="perk-list"></div>
+      </section>
+
+      <!-- Post-Match Results -->
+      <section id="resultsWrap" class="results-card" hidden>
+        <div id="results" aria-live="polite" style="font-size:16px;font-weight:800;color:#eab846"></div>
+        <table class="results-table">
+          <thead>
+            <tr><th>#</th><th>Player</th><th>Side</th><th>Score</th><th>Lines</th><th>XP</th><th>Result</th></tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </section>
+    </section>
+  </main>
+
+  <!-- Mobile Ergonomic Controls -->
+  <div id="controls" class="controls" hidden></div>
+
+  <!-- Attack Arc SVG Layer (strictly outside active grid cells) -->
+  <svg id="fxOverlay" width="100%" height="100%"></svg>
+
+  <!-- Account Modal -->
+  <div id="accountModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>WISE² Account Security</h3>
+        <button type="button" data-close-modal="accountModal">Close</button>
+      </div>
+      <p style="font-size:13px;color:#9cb3c9;margin-top:0">
+        Sign in or register to protect your progression, Classic Ranked ELO, and Cosmetic Reward Vault across devices.
+      </p>
+      <form class="form-grid" onsubmit="return false">
+        <div class="field">
+          <label for="authUser">Username (3–20 chars)</label>
+          <input id="authUser" maxlength="20" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="authPass">Password (min 8 chars)</label>
+          <input id="authPass" type="password" maxlength="128" autocomplete="current-password">
+        </div>
+      </form>
+      <div class="action-row">
+        <button id="loginSubmit" class="primary" type="button">Sign In</button>
+        <button id="registerSubmit" type="button">Create Account</button>
+        <button id="logoutBtn" class="danger-btn" type="button">Sign Out</button>
+      </div>
+      <div id="authMsg" style="margin-top:10px;font-size:13px;color:#00d9ff"></div>
+    </div>
+  </div>
+
+  <!-- Cosmetic Reward Vault Modal -->
+  <div id="vaultModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Cosmetic Reward Vault</h3>
+        <button type="button" data-close-modal="vaultModal">Close</button>
+      </div>
+      <div class="vault-imp-header">
+        <img id="vaultImpImg" src="./assets/visual_v05/imps/obsidian_standing.webp?v=11.1" alt="Selected IMP">
+        <div>
+          <div id="vaultImpTitle" style="font-weight:800;color:#00d9ff;letter-spacing:1.2px">IMP // OBSIDIAN FORGED</div>
+          <p style="font-size:12px;color:#8fa5ba;margin:4px 0 0">
+            100% Cosmetic · Earned exclusively through matches, XP, and victories. Zero pay-to-win stats.
+          </p>
+        </div>
+      </div>
+      <div id="vaultGrid" class="vault-grid"></div>
+    </div>
+  </div>
+
+  <!-- Classic Ranked Leaderboard Modal -->
+  <div id="leaderboardModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Classic Ranked Leaderboard</h3>
+        <button type="button" data-close-modal="leaderboardModal">Close</button>
+      </div>
+      <table class="results-table">
+        <thead>
+          <tr><th>Rank</th><th>Player</th><th>ELO</th><th>Tier</th><th>W/M</th><th>Level</th></tr>
+        </thead>
+        <tbody id="leaderboardBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Audio, Accessibility &amp; Controls</h3>
+        <button type="button" data-close-modal="settingsModal">Close</button>
+      </div>
+      <div class="form-grid">
+        <label class="field"><span>Master Volume</span><input id="optMaster" type="range" min="0" max="100"></label>
+        <label class="field"><span>SFX Volume</span><input id="optSfx" type="range" min="0" max="100"></label>
+        <label class="field"><span>Soundtrack Volume</span><input id="optMusic" type="range" min="0" max="100"></label>
+        <label class="field"><span>WISE² Soundtrack</span>
+          <select id="optTrack">
+            <option value="playlist">WISE² Playlist (All Tracks)</option>
+            <option value="wise_squared">Wise Squared</option>
+            <option value="wise_villain">Wise Villain</option>
+            <option value="synth">Arena Synth Pulse</option>
+            <option value="off">Music Off</option>
+          </select>
+        </label>
+      </div>
+      <div class="action-row">
+        <label><input id="optMute" type="checkbox"> Mute All Audio</label>
+        <label><input id="optReduced" type="checkbox"> Reduced Motion</label>
+        <label><input id="optNoFlash" type="checkbox"> Disable Flashes</label>
+        <label><input id="optColorblind" type="checkbox"> Colorblind Glyphs</label>
+        <label><input id="optTouch" type="checkbox"> Touch Swipe Gestures</label>
+        <label><input id="optRumble" type="checkbox"> Controller Vibration</label>
+        <label><input id="opt3DImp" type="checkbox"> 3D Articulated IMP Rig</label>
+        <label><input id="optExpAtlas" type="checkbox"> Experimental Motion Atlas</label>
+      </div>
+      <div class="divider"></div>
+      <h4 style="margin:0 0 8px;color:#00d9ff;letter-spacing:1.4px;text-transform:uppercase;font-size:12px">Keyboard Remapping</h4>
+      <div id="keybindsList" class="action-row"></div>
+      <div class="divider"></div>
+      <h4 style="margin:0 0 6px;color:#00d9ff;letter-spacing:1.4px;text-transform:uppercase;font-size:12px">Wireless Xbox / Gamepad Controls</h4>
+      <div id="gamepadStatus" style="font-size:12px;color:#9cb3c9;margin-bottom:8px">No controller detected — press any button on your Xbox controller to connect.</div>
+      <div id="gamepadLegend" class="action-row" style="gap:6px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./online/client.mjs?v=12.2"></script>
+</body>
+</html>

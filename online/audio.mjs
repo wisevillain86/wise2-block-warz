@@ -3,6 +3,8 @@
 // adds perk-specific sound cues, adaptive tension synth pulse with telegraph ducking,
 // and deduplicates triggers via monotonic server event IDs.
 
+import { resolveAsset } from './paths.mjs';
+
 const WAV_MAP = {
   select: '/assets/audio/select.wav',
   clear: '/assets/audio/clear.wav',
@@ -120,7 +122,7 @@ export function createAudioEngine() {
     }
     const el = ensureBgmElement();
     if (!el) return;
-    const desiredPath = active.url;
+    const desiredPath = resolveAsset(active.url);
     const currentPath = el.dataset?.trackUrl || '';
     if (currentPath !== desiredPath || forceRestart) {
       el.dataset.trackUrl = desiredPath;
@@ -189,7 +191,7 @@ export function createAudioEngine() {
     loadingPromise = Promise.all(
       Object.entries(WAV_MAP).map(async ([key, url]) => {
         try {
-          const resp = await fetch(url);
+          const resp = await fetch(resolveAsset(url));
           if (!resp.ok) return;
           const arr = await resp.arrayBuffer();
           const decoded = await ctx.decodeAudioData(arr);

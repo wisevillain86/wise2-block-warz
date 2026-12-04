@@ -4,6 +4,7 @@
 // Driven by a single authoritative ImpPresentation controller (30/60/120 FPS identical).
 
 import { ImpPresentation } from './imp-presentation.mjs';
+import { resolveAsset } from './paths.mjs';
 
 export const ASSET_VER = '11.1';
 
@@ -148,7 +149,7 @@ export function createImpRig(scene, B, options = {}) {
     loadedAtlasUrl = spec.rigAtlas;
     spriteManager = new B.SpriteManager(
       'impApprovedMgr_' + key,
-      loadedAtlasUrl,
+      resolveAsset(loadedAtlasUrl),
       1,
       { width: 384, height: 384 },
       scene
